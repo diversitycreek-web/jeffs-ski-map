@@ -322,7 +322,9 @@ try {
   .toolbar-btn.primary { background: var(--chrome); border-color: var(--chrome); color: #fff; }
   .toolbar-btn.primary:hover { background: var(--chrome-strong); border-color: var(--chrome-strong); }
 
-  .map-stage { flex: 1; min-height: 0; position: relative; }
+  /* Clip, not just hide: the closed side panels are parked just off the right edge, and
+     "hidden" still lets the browser scroll the stage sideways to reveal one. */
+  .map-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; overflow: clip; }
   #map { position: absolute; inset: 0; }
 
   .maplibregl-popup-content {
@@ -388,9 +390,10 @@ try {
   /* ---------- Trip planner drawer ---------- */
   .trip-drawer {
     position: absolute; top: 0; right: 0; bottom: 0; width: 320px; background: var(--surface); border-left: 1px solid var(--border);
-    box-shadow: var(--shadow); z-index: 5; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .2s ease;
+    box-shadow: var(--shadow); z-index: 5; display: flex; flex-direction: column; transform: translateX(100%);
+    visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s;
   }
-  .trip-drawer.is-open { transform: translateX(0); }
+  .trip-drawer.is-open { transform: translateX(0); visibility: visible; transition: transform .2s ease, visibility 0s; }
   @media (prefers-reduced-motion: reduce) { .trip-drawer { transition: none; } }
   .trip-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
   .trip-head h2 { font-family: var(--font-display); font-size: 17px; margin: 0; }
@@ -430,6 +433,63 @@ try {
 
   /* On narrower windows the "now viewing" label would be squeezed to one letter. */
   @media (max-width: 1150px) { .viewing-info { display: none; } }
+
+  /* ---------- Ski day tracker ---------- */
+  .days-badge { min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--chrome); color: #fff; font-size: 11px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+  .days-season { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 13px; font-weight: 700; padding: 2px 0 12px; }
+  .days-season-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 17px; line-height: 1; cursor: pointer; }
+  .days-season-btn:hover { background: var(--surface-3); }
+  .days-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .days-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; text-align: left; font-family: var(--font-body);
+  }
+  .days-card:hover { border-color: var(--text-muted); }
+  .days-card.is-active { border-color: var(--chrome); background: var(--surface); box-shadow: inset 0 0 0 1px var(--chrome); }
+  .days-card-name { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+  .days-card-num { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .days-card-sub { font-size: 11.5px; color: var(--text-muted); }
+  .days-form { margin: 14px 0 4px; padding: 12px; border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; gap: 10px; }
+  .days-form-title { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+  .days-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); position: relative; }
+  .days-field input[type="text"], .days-field input[type="date"] {
+    padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-family: var(--font-body);
+  }
+  .days-field input:focus { outline: none; border-color: var(--chrome); }
+  .days-suggest {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 2; margin-top: 2px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: var(--shadow); max-height: 260px; overflow-y: auto;
+  }
+  .days-suggest[hidden] { display: none; }
+  .days-suggest button {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; padding: 8px 10px; border: none; background: none;
+    color: var(--text); font-size: 12.5px; text-align: left; cursor: pointer; font-family: var(--font-body);
+  }
+  .days-suggest button:hover, .days-suggest button:focus, .days-suggest button.is-hl { background: var(--surface-2); outline: none; }
+  .days-suggest .sub { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+  .days-who { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--text); font-size: 13px; }
+  .days-who label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .days-msg { font-size: 12px; color: var(--text-muted); min-height: 1em; }
+  .days-msg.is-error { color: var(--error); }
+  .days-log-title { font-family: var(--font-display); font-size: 15px; margin: 18px 0 8px; }
+  .days-section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 6px; }
+  .days-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .days-chip {
+    display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer; font-family: var(--font-body);
+  }
+  .days-chip:hover { background: var(--surface-3); }
+  .days-chip b { font-variant-numeric: tabular-nums; }
+  .days-row { display: grid; grid-template-columns: 82px 1fr auto; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .days-row-date { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .days-row-place { font-size: 12.5px; min-width: 0; }
+  .days-row-place .name { all: unset; cursor: pointer; font-weight: 600; }
+  .days-row-place .name:hover { text-decoration: underline; }
+  .days-row-place .name:focus-visible, .days-chip:focus-visible, .days-card:focus-visible, .days-row-del:focus-visible { outline: 2px solid var(--chrome); outline-offset: 2px; }
+  .days-row-place .sub { display: block; color: var(--text-muted); font-size: 11px; }
+  .days-row-place .note { display: block; color: var(--text); font-size: 11.5px; margin-top: 2px; }
+  .days-row-del { width: 24px; height: 24px; border: none; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1; }
+  .days-row-del:hover { background: var(--surface-2); color: var(--error); }
 
   /* ---------- Mobile ---------- */
   .tab-bar { display: none; }
@@ -482,6 +542,10 @@ try {
         <button class="toolbar-btn" id="snowBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11"/></svg>
           Snow
+        </button>
+        <button class="toolbar-btn" id="skiDaysBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Ski Days<span class="days-badge" id="skiDaysBadge" hidden></span>
         </button>
         <button class="toolbar-btn primary" id="planTripBtn" type="button">Plan a Trip</button>
       </div>
@@ -603,12 +667,41 @@ try {
           <div class="directions-error" id="tripError" hidden></div>
         </div>
       </aside>
+      <aside class="trip-drawer days-drawer" id="daysDrawer" aria-label="Ski days">
+        <div class="trip-head">
+          <h2>Ski Days</h2>
+          <button class="trip-close" id="daysCloseBtn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="trip-body">
+          <div class="days-season">
+            <button type="button" class="days-season-btn" id="daysPrevSeason" aria-label="Previous season">&lsaquo;</button>
+            <span id="daysSeasonLabel"></span>
+            <button type="button" class="days-season-btn" id="daysNextSeason" aria-label="Next season">&rsaquo;</button>
+          </div>
+          <div class="days-people" id="daysPeople"></div>
+          <form class="days-form" id="daysForm" autocomplete="off">
+            <div class="days-form-title">Log a day</div>
+            <label class="days-field"><span>Date</span><input type="date" id="daysDate"></label>
+            <div class="days-field">
+              <label for="daysWhere">Where</label>
+              <input type="text" id="daysWhere" placeholder="Search a ski area&hellip;" role="combobox" aria-autocomplete="list" aria-controls="daysSuggest" aria-expanded="false">
+              <div class="days-suggest" id="daysSuggest" role="listbox" hidden></div>
+            </div>
+            <div class="days-field"><span>Who skied</span><div class="days-who" id="daysWho"></div></div>
+            <label class="days-field"><span>Note</span><input type="text" id="daysNote" maxlength="120" placeholder="Optional"></label>
+            <button type="submit" class="toolbar-btn primary" style="width:100%;justify-content:center;">Add day</button>
+            <div class="days-msg" id="daysMsg" role="status"></div>
+          </form>
+          <div id="daysLog"></div>
+        </div>
+      </aside>
     </div>
   </main>
 </div>
 <div class="tab-bar">
   <button id="tabList" class="is-active" type="button">List</button>
   <button id="tabMap" type="button">Map</button>
+  <button id="tabDays" type="button">Ski Days</button>
 </div>
 
 <script>
@@ -810,6 +903,7 @@ try {
   var flagIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v18"/><path d="M5 4h13l-3 5 3 5H5"/></svg>';
   var directionsIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>';
   var addStopIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>';
+  var calendarIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   var removeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>';
   var upIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   var downIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
@@ -2890,6 +2984,15 @@ try {
     actionsWrap.className = "popup-actions";
     if (opts.skiedKey) actionsWrap.appendChild(makeSkiedBtn(opts.skiedKey, opts.skiedData));
     if (opts.skiedKey) actionsWrap.appendChild(makeWantskiBtn(opts.skiedKey, opts.skiedData));
+    if (opts.skiedKey) {
+      var dayBtn = document.createElement("button");
+      dayBtn.type = "button"; dayBtn.className = "directions-btn"; dayBtn.title = "Log a ski day here";
+      dayBtn.innerHTML = calendarIcon;
+      dayBtn.addEventListener("click", function () {
+        openDaysWith({ k: opts.skiedKey, n: opts.skiedData.name, loc: opts.skiedData.loc || "", lat: opts.skiedData.lat, lng: opts.skiedData.lng });
+      });
+      actionsWrap.appendChild(dayBtn);
+    }
     var tripBtn = document.createElement("button");
     tripBtn.type = "button"; tripBtn.className = "directions-btn"; tripBtn.title = "Add to trip";
     tripBtn.innerHTML = addStopIcon;
@@ -2944,10 +3047,310 @@ try {
   var tripSearchInput = document.getElementById("tripSearchInput");
   var tripMarkers = [];
 
-  function openTrip() { tripDrawer.classList.add("is-open"); }
+  function openTrip() {
+    document.getElementById("daysDrawer").classList.remove("is-open");
+    tripDrawer.classList.add("is-open");
+  }
   function openTripWith(r, loc) { addTripStop({ name: r.n, lat: r.lat, lng: r.lng, loc: loc }); openTrip(); }
   document.getElementById("planTripBtn").addEventListener("click", openTrip);
   document.getElementById("tripCloseBtn").addEventListener("click", function () { tripDrawer.classList.remove("is-open"); });
+
+  // ---------------------------------------------------------------------
+  // Ski day tracker: a dated log of days skied, one per person (Jeff and
+  // Rainy; in guest mode, the guest's own profiles), counted per season
+  // (1 July to 30 June). Saved in this browser and in the cloud next to each
+  // person's lists, at skisync/<name>--days: profile keys never contain "--",
+  // so the older pages, which overwrite skisync/<name> whole, never touch it.
+  // Each day is written on its own so entries from two phones never clobber
+  // each other, and writes that fail (no signal on the hill) are kept and
+  // re-sent on the next visit.
+  // ---------------------------------------------------------------------
+  var DAYS_KEY = "jeffsSkiMap.skiDays.v1";
+  var DAYS_PENDING_KEY = "jeffsSkiMap.skiDays.pending.v1";
+  var DAYS_WHO_KEY = "jeffsSkiMap.skiDays.who.v1";
+  function loadStored(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
+  var daysByPerson = loadStored(DAYS_KEY);
+  var daysPending = loadStored(DAYS_PENDING_KEY);
+  var daysWhoOff = loadStored(DAYS_WHO_KEY);
+  function saveDays() {
+    try { localStorage.setItem(DAYS_KEY, JSON.stringify(daysByPerson)); } catch (e) {}
+    try { localStorage.setItem(DAYS_PENDING_KEY, JSON.stringify(daysPending)); } catch (e) {}
+  }
+  function dayPeople() { return SKIMAP_GUEST ? profilesState.names.slice() : ["Jeff", "Rainy"]; }
+  function daysRef(person, id) { return fbDb.ref("skisync/" + profileSyncKey(person) + "--days/days" + (id ? "/" + id : "")); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function seasonStart(date) { var y = +date.slice(0, 4), m = +date.slice(5, 7); return m >= 7 ? y : y - 1; }
+  function seasonLabel(start) { return start + "/" + pad2((start + 1) % 100); }
+  function daysEsc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function foldText(v) { return String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function validDay(e) { return e && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.n; }
+
+  function sendDay(person, id) {
+    if (!fbDb) return;
+    var op = (daysPending[person] || {})[id];
+    if (op === undefined) return;
+    var req = op === null ? daysRef(person, id).remove() : daysRef(person, id).set(op);
+    req.then(function () {
+      var pend = daysPending[person] || {};
+      if (JSON.stringify(pend[id]) === JSON.stringify(op)) { delete pend[id]; saveDays(); }
+    }).catch(function () { /* kept in the pending list; re-sent next visit */ });
+  }
+  function queueDay(person, id, entry) {
+    (daysPending[person] = daysPending[person] || {})[id] = entry;
+    var mine = daysByPerson[person] = daysByPerson[person] || {};
+    if (entry) mine[id] = entry; else delete mine[id];
+    saveDays();
+    sendDay(person, id);
+  }
+  if (fbDb) {
+    dayPeople().forEach(function (person) {
+      Object.keys(daysPending[person] || {}).forEach(function (id) { sendDay(person, id); });
+      daysRef(person).on("value", function (snap) {
+        var merged = snap.val() || {};
+        var pend = daysPending[person] || {};
+        Object.keys(pend).forEach(function (id) { if (pend[id]) merged[id] = pend[id]; else delete merged[id]; });
+        daysByPerson[person] = merged;
+        saveDays();
+        renderDays();
+      }, function () {});
+    });
+  }
+
+  function dayEntries(person, season) {
+    var mine = daysByPerson[person] || {};
+    return Object.keys(mine).map(function (id) { var e = mine[id]; return e && validDay(e) ? Object.assign({ id: id }, e) : null; })
+      .filter(function (e) { return e && seasonStart(e.date) === season; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0); });
+  }
+  function dayTotals(list) {
+    var dates = {}, places = {};
+    list.forEach(function (e) { dates[e.date] = 1; places[e.k || foldText(e.n)] = 1; });
+    return { days: Object.keys(dates).length, places: Object.keys(places).length };
+  }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  var daysDrawer = document.getElementById("daysDrawer");
+  var daysPeopleEl = document.getElementById("daysPeople");
+  var daysLogEl = document.getElementById("daysLog");
+  var daysWhoEl = document.getElementById("daysWho");
+  var daysDate = document.getElementById("daysDate");
+  var daysWhere = document.getElementById("daysWhere");
+  var daysSuggest = document.getElementById("daysSuggest");
+  var daysNote = document.getElementById("daysNote");
+  var daysMsg = document.getElementById("daysMsg");
+  var daysBadge = document.getElementById("skiDaysBadge");
+  var daysSeason = seasonStart(todayStr());
+  var daysPerson = null;
+  var daysPlace = null;
+
+  function renderDays() {
+    var people = dayPeople();
+    if (people.indexOf(daysPerson) === -1) daysPerson = people.indexOf(profilesState.current) !== -1 ? profilesState.current : people[0];
+    var badgeTotals = dayTotals(dayEntries(people.indexOf(profilesState.current) !== -1 ? profilesState.current : people[0], seasonStart(todayStr())));
+    daysBadge.textContent = badgeTotals.days;
+    daysBadge.hidden = badgeTotals.days === 0;
+    if (!daysDrawer.classList.contains("is-open")) return;
+
+    document.getElementById("daysSeasonLabel").textContent = seasonLabel(daysSeason) + " season";
+    daysPeopleEl.innerHTML = "";
+    people.forEach(function (person) {
+      var t = dayTotals(dayEntries(person, daysSeason));
+      var card = document.createElement("button");
+      card.type = "button"; card.className = "days-card" + (person === daysPerson ? " is-active" : "");
+      card.setAttribute("aria-pressed", String(person === daysPerson));
+      card.innerHTML = '<span class="days-card-name">' + daysEsc(person) + '</span><span class="days-card-num">' + t.days + '</span><span class="days-card-sub">'
+        + (t.days === 1 ? "day" : "days") + " &middot; " + plural(t.places, "place") + "</span>";
+      card.addEventListener("click", function () { daysPerson = person; renderDays(); });
+      daysPeopleEl.appendChild(card);
+    });
+
+    daysWhoEl.innerHTML = "";
+    people.forEach(function (person) {
+      var label = document.createElement("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !daysWhoOff[person]; cb.dataset.person = person;
+      cb.addEventListener("change", function () {
+        if (cb.checked) delete daysWhoOff[person]; else daysWhoOff[person] = 1;
+        try { localStorage.setItem(DAYS_WHO_KEY, JSON.stringify(daysWhoOff)); } catch (e) {}
+      });
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(person));
+      daysWhoEl.appendChild(label);
+    });
+
+    var list = dayEntries(daysPerson, daysSeason);
+    var html = '<h3 class="days-log-title">' + daysEsc(daysPerson) + " &middot; " + seasonLabel(daysSeason) + "</h3>";
+    if (!list.length) {
+      html += '<p class="trip-empty">No ski days logged for ' + daysEsc(daysPerson) + " in the " + seasonLabel(daysSeason) + " season yet.</p>";
+      daysLogEl.innerHTML = html;
+      return;
+    }
+    var where = {}, order = [];
+    list.forEach(function (e) {
+      var key = e.k || foldText(e.n);
+      if (!where[key]) { where[key] = { e: e, dates: {} }; order.push(key); }
+      where[key].dates[e.date] = 1;
+    });
+    order.sort(function (a, b) { return Object.keys(where[b].dates).length - Object.keys(where[a].dates).length; });
+    html += '<p class="days-section-label">Where</p><div class="days-chips">';
+    order.forEach(function (key, i) {
+      html += '<button type="button" class="days-chip" data-where="' + i + '">' + daysEsc(where[key].e.n) + " <b>" + Object.keys(where[key].dates).length + "</b></button>";
+    });
+    html += '</div><p class="days-section-label">Days</p>';
+    list.forEach(function (e, i) {
+      var label = new Date(e.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+      html += '<div class="days-row"><span class="days-row-date">' + daysEsc(label) + '</span><span class="days-row-place">'
+        + '<button type="button" class="name" data-row="' + i + '">' + daysEsc(e.n) + "</button>"
+        + (e.loc ? '<span class="sub">' + daysEsc(e.loc) + "</span>" : "")
+        + (e.note ? '<span class="note">' + daysEsc(e.note) + "</span>" : "")
+        + '</span><button type="button" class="days-row-del" data-del="' + i + '" aria-label="Delete this day" title="Delete this day">&times;</button></div>';
+    });
+    daysLogEl.innerHTML = html;
+    daysLogEl.querySelectorAll("[data-where]").forEach(function (b) {
+      b.addEventListener("click", function () { flyToDay(where[order[+b.dataset.where]].e); });
+    });
+    daysLogEl.querySelectorAll("[data-row]").forEach(function (b) {
+      b.addEventListener("click", function () { flyToDay(list[+b.dataset.row]); });
+    });
+    daysLogEl.querySelectorAll("[data-del]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var e = list[+b.dataset.del];
+        if (!window.confirm("Delete " + daysPerson + "'s day at " + e.n + " on " + e.date + "?")) return;
+        queueDay(daysPerson, e.id, null);
+        renderDays();
+      });
+    });
+  }
+  function flyToDay(e) {
+    if (typeof e.lat === "number" && typeof e.lng === "number") map.flyTo({ center: [e.lng, e.lat], zoom: 12.5, duration: 1200 });
+  }
+
+  // Place search: every pass resort plus every named ski area on the map.
+  var dayPlaces = null;
+  function buildDayPlaces() {
+    var seen = {}, out = [];
+    allEntries.forEach(function (en) {
+      var f = foldText(en.resort.n);
+      if (seen[f]) return;
+      seen[f] = 1;
+      out.push({ k: en.key, n: en.resort.n, loc: locLabel(en.resort), lat: en.resort.lat, lng: en.resort.lng, f: f, tag: en.pass.label.replace(" Pass", "") });
+    });
+    ALL_AREAS_GEOJSON.features.forEach(function (ft) {
+      var name = ft.properties.name;
+      if (!name) return;
+      var f = foldText(name);
+      if (seen[f]) return;
+      seen[f] = 1;
+      var st = AREA_STATS_BY_ID[ft.properties.id] || {};
+      out.push({ k: "blue|" + ft.properties.id, n: name, loc: st.loc || "", lat: ft.geometry.coordinates[1], lng: ft.geometry.coordinates[0], f: f, tag: "" });
+    });
+    return out;
+  }
+  function searchDayPlaces(q) {
+    var f = foldText(q.trim());
+    if (!f) return [];
+    dayPlaces = dayPlaces || buildDayPlaces();
+    var starts = [], contains = [];
+    for (var i = 0; i < dayPlaces.length && starts.length < 8; i++) {
+      var at = dayPlaces[i].f.indexOf(f);
+      if (at === 0) starts.push(dayPlaces[i]);
+      else if (at > 0 && contains.length < 8) contains.push(dayPlaces[i]);
+    }
+    return starts.concat(contains).slice(0, 8);
+  }
+  function hideDaySuggest() { daysSuggest.hidden = true; daysWhere.setAttribute("aria-expanded", "false"); }
+  function pickDayPlace(place) {
+    daysPlace = place;
+    daysWhere.value = place.n;
+    hideDaySuggest();
+  }
+  daysWhere.addEventListener("input", function () {
+    daysPlace = null;
+    var matches = searchDayPlaces(daysWhere.value);
+    daysSuggest.innerHTML = "";
+    matches.forEach(function (place) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "option");
+      b.innerHTML = "<span>" + daysEsc(place.n) + '</span><span class="sub">' + daysEsc([place.tag, place.loc].filter(Boolean).join(" · ")) + "</span>";
+      b.addEventListener("click", function () { pickDayPlace(place); daysNote.focus(); });
+      daysSuggest.appendChild(b);
+    });
+    daysSuggest.hidden = !matches.length;
+    daysWhere.setAttribute("aria-expanded", String(!!matches.length));
+  });
+  daysWhere.addEventListener("keydown", function (evt) {
+    var opts = Array.prototype.slice.call(daysSuggest.querySelectorAll("button"));
+    if (daysSuggest.hidden || !opts.length) return;
+    if (evt.key === "ArrowDown") { evt.preventDefault(); opts[0].focus(); }
+    else if (evt.key === "Escape") { hideDaySuggest(); }
+  });
+  daysSuggest.addEventListener("keydown", function (evt) {
+    var opts = Array.prototype.slice.call(daysSuggest.querySelectorAll("button"));
+    var i = opts.indexOf(document.activeElement);
+    if (evt.key === "ArrowDown" && i < opts.length - 1) { evt.preventDefault(); opts[i + 1].focus(); }
+    else if (evt.key === "ArrowUp") { evt.preventDefault(); (i > 0 ? opts[i - 1] : daysWhere).focus(); }
+    else if (evt.key === "Escape") { hideDaySuggest(); daysWhere.focus(); }
+  });
+  document.addEventListener("click", function (evt) {
+    if (!daysSuggest.hidden && evt.target !== daysWhere && !daysSuggest.contains(evt.target)) hideDaySuggest();
+  });
+
+  function showDaysMsg(text, isError) {
+    daysMsg.textContent = text;
+    daysMsg.classList.toggle("is-error", !!isError);
+  }
+  document.getElementById("daysForm").addEventListener("submit", function (evt) {
+    evt.preventDefault();
+    var date = daysDate.value, text = daysWhere.value.trim();
+    var who = Array.prototype.slice.call(daysWhoEl.querySelectorAll("input:checked")).map(function (cb) { return cb.dataset.person; });
+    if (!date) { showDaysMsg("Pick a date.", true); return; }
+    if (!text) { showDaysMsg("Pick where you skied.", true); return; }
+    if (!who.length) { showDaysMsg("Tick who skied.", true); return; }
+    var place = daysPlace && daysPlace.n === text ? daysPlace : { k: "", n: text, loc: "", lat: null, lng: null };
+    var note = daysNote.value.trim();
+    who.forEach(function (person) {
+      var id = date.replace(/-/g, "") + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      queueDay(person, id, { date: date, n: place.n, loc: place.loc || "", lat: place.lat == null ? null : place.lat,
+        lng: place.lng == null ? null : place.lng, k: place.k || "", note: note, at: Date.now() });
+    });
+    // Logging a day at a resort also marks it skied for whoever is using the map.
+    if (place.k && who.indexOf(profilesState.current) !== -1 && !skied[place.k]) {
+      toggleSkied(place.k, { name: place.n, lat: place.lat, lng: place.lng, loc: place.loc || "" });
+    }
+    daysSeason = seasonStart(date);
+    if (who.indexOf(daysPerson) === -1) daysPerson = who[0];
+    daysPlace = null;
+    daysWhere.value = "";
+    daysNote.value = "";
+    showDaysMsg("Added " + place.n + " on " + date + " for " + who.join(" and ") + ".");
+    renderDays();
+  });
+
+  document.getElementById("daysPrevSeason").addEventListener("click", function () { daysSeason--; renderDays(); });
+  document.getElementById("daysNextSeason").addEventListener("click", function () { daysSeason++; renderDays(); });
+  function openDays() {
+    tripDrawer.classList.remove("is-open");
+    daysDrawer.classList.add("is-open");
+    if (!daysDate.value) daysDate.value = todayStr();
+    showDaysMsg("");
+    renderDays();
+    if (window.matchMedia("(max-width: 860px)").matches) showMap();
+  }
+  function openDaysWith(place) {
+    daysPlace = place;
+    daysWhere.value = place.n;
+    daysDate.value = todayStr();
+    openDays();
+  }
+  document.getElementById("skiDaysBtn").addEventListener("click", function () {
+    if (daysDrawer.classList.contains("is-open")) daysDrawer.classList.remove("is-open"); else openDays();
+  });
+  document.getElementById("daysCloseBtn").addEventListener("click", function () { daysDrawer.classList.remove("is-open"); });
+  document.getElementById("tabDays").addEventListener("click", openDays);
+  renderDays();
 
   var weatherBtn = document.getElementById("weatherBtn");
   var weatherLegend = document.getElementById("weatherLegend");
