@@ -385,6 +385,8 @@ try {
   }
   .snow-day-chip[aria-pressed="true"] { background: var(--chrome); border-color: var(--chrome); color: #fff; font-weight: 600; }
   .snow-scale-lbl { font-family: var(--font-mono); font-size: 10.5px; }
+  .snow-more { font-weight: 600; color: var(--accent, #2f6fb0); text-decoration: none; white-space: nowrap; }
+  .snow-more:hover { text-decoration: underline; }
   .snow-scale-wrap { display: flex; align-items: center; gap: 6px; }
 
   .directions-error { color: var(--error); font-size: 12px; padding: 6px 20px; }
@@ -617,6 +619,7 @@ try {
         <span class="snow-scale-wrap"><div class="snow-scale" id="snowScale" title="Snowfall"></div>
         <span class="snow-scale-lbl" id="snowScaleLbl"></span></span>
         <span style="border-left:1px solid var(--border);padding-left:8px;color:var(--text-muted);">Daily snowfall forecast, snow-forecast.com map (NOAA GFS) &middot; purple = rain</span>
+        <a id="snowMore" class="snow-more" href="https://www.snow-forecast.com/maps/global" target="_blank" rel="noopener">Days 8&ndash;15 on snow-forecast.com &#8599;</a>
       </div>
       <div class="run-legend">
         <div class="row"><span class="region">Europe</span>
@@ -1073,7 +1076,9 @@ try {
     short: { mins: [0.5, 5, 10, 15, 25, 40], colors: ["#24f04d", "#ff9600", "#64ffc8", "#ff64ff", "#ffff00", "#ff0000"] },
     sum: { mins: [1, 10, 25, 50, 100, 150], colors: ["#24f04d", "#ff9600", "#64ffc8", "#ff64ff", "#ffff00", "#ff0000"] }
   };
-  function snowUseImperial(loc) { return unitMode === "ft" || (unitMode === "auto" && isUSLoc(loc)); }
+  // Snow is shown in inches unless the unit toggle is set to metric (Jeff works in imperial).
+  function snowUseImperial() { return unitMode !== "m"; }
+  function snowInch(cm) { var v = cm / 2.54; return v < 1 ? Math.round(v * 10) / 10 : Math.round(v); }
   function snowTilesActive() { return SNOW_TILES; }
   function snowIsoZ(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
   function snowCeil3h(ms) { return Math.ceil(ms / 10800000) * 10800000; }
@@ -1141,6 +1146,7 @@ try {
     if (src && src.setTiles) src.setTiles([snowTileUrl(w)]);
     else ensureSnowTileLayers();
     renderSnowScale();
+    updateSnowMoreLink();
   }
   function startSnowTiles() {
     if (snowTileMeta && Date.now() - snowTileMetaAt < 20 * 60000) { ensureSnowTileLayers(); return; }
@@ -1166,8 +1172,8 @@ try {
       });
   }
   function fmtSnowRange(p, loc) {
-    var imp = snowUseImperial(loc);
-    function cv(v) { return imp ? Math.round(v / 2.54 * 10) / 10 : v; }
+    var imp = snowUseImperial();
+    function cv(v) { return imp ? snowInch(v) : v; }
     var unit = imp ? '"' : " cm";
     var mn = Number(p.min), mx = p.max == null || p.max === "" ? null : Number(p.max);
     return mx == null ? cv(mn) + "+" + unit : cv(mn) + "–" + cv(mx) + unit;
@@ -1186,8 +1192,32 @@ try {
     var text = null;
     if (snow) text = fmtSnowRange(snow.properties, loc);
     else if (rain) text = "rain, " + rain.properties.min + (rain.properties.max ? "–" + rain.properties.max : "+") + " mm";
-    else if (map.isSourceLoaded("snowfc-t")) { var lowCm = w.palette === "sum" ? 1 : 0.5; text = "under " + (snowUseImperial(loc) ? Math.round(lowCm / 2.54 * 10) / 10 + '"' : lowCm + " cm"); }
+    else if (map.isSourceLoaded("snowfc-t")) { var lowCm = w.palette === "sum" ? 1 : 0.5; text = "under " + (snowUseImperial() ? snowInch(lowCm) + '"' : lowCm + " cm"); }
     return text ? { label: w.label, text: text } : null;
+  }
+  // Their map regions (slug + bounds), so the link below opens the right one for what is on screen.
+  var SNOW_REGIONS = [["europe",-49.95,25.05,69.95,79.95],["alps",4.7069,42.6034,16.6897,48.3448],["west-alps",5.0,44.0,8.0,46.0],["switzerland",5.9,45.5,10.5,48.0],["east-alps",10.0,45.4,14.3,47.8],["se-europe",22.0,40.295,32.068,49.5],["centraleurope",11.02,47.52,23.02,51.52],["caucasus",38.0,39.0,53.0,45.0],["france",-5.95,41.05,7.95,52.95],["germany",5.9,46.68,21.5,55.0],["greece",20.0,36.0,25.5,41.5],["iceland",-25.0,62.94,-13.4,66.66],["italy",7.95,35.75,22.5,46.15],["pyrenees",-1.6,41.7,3.3291,43.7638],["scand",4.2,52.6,37.4,72.0],["scotland",-9.5,53.75,0.0,59.41],["ib",-10.0,28.5,5.0,44.1],["turkey",25.5,32.0,45.5,44.0],["uk",-9.9796,50.0204,2.2653,59.9592],["alaska",-167.5,55.0,-134.5,71.2],["bcol",-142.5,48.0,-113.4,64.98],["col",-117.3,29.4,-100.2,41.4],["ncal",-125.0,36.0,-115.974,43.013],["appal",-90.0,33.3,-64.2593,49.7815],["mont",-124.8,40.2,-105.3,49.8],["oregon",-125.0,41.0,-116.0,46.0],["scal",-123.5,32.0,-114.0,38.0],["namerica",-180.0,0.0,-30.0,70.0],["van",-125.9867,45.0133,-117.9867,52.5067],["southwestcanada",-128.0,48.5,-115.0,54.0],["usa",-126.2333,24.9776,-65.4548,50.0757],["southern-alaska",207.4966,57.0001,229.4956,64.001],["australasia",110.0,-75.0,200.0,-25.0],["aus",140.0,-45.0,155.1087,-29.8913],["nsw",147.0,-38.0,151.0173,-33.9827],["victoria",145.0,-39.0,149.0173,-35.4855],["nz",165.0,-48.0,180.109,-32.8913],["nznorth",172.0,-42.0,179.02,-36.3],["nzsouth",166.0,-48.0,173.5543,-43.4674],["nzcentral",168.0,-44.0,174.3182,-39.9909],["tasmania",144.0,-44.0,149.0362,-39.971],["bariloche",285.0,-43.5,291.0,-39.5],["boliv",-78.0,-36.0,-61.8438,-15.0],["andes_central",-77.0,-45.0,-65.9683,-31.9683],["chillan-pucon",285.0,-40.0,291.0,-36.5],["colombia",-79.1,0.0,-69.2,12.5],["samerica",-130.0,-60.0,-30.0,20.0],["andes_south",-77.0,-56.0,-65.9683,-43.9683],["santiago",-73.0,-35.5,-68.5,-32.0],["himal",62.52,25.0,106.6,46.6],["japan",129.075,30.0125,145.315,45.409],["southern-japan",129.2444,30.7222,135.9111,36.1222],["central-honshu",134.625,33.3295,141.4432,37.7273],["northern-honshu",136.2626,36.6465,142.3232,41.7778],["hokkaido",138.9773,41.2614,145.7955,45.8523],["iran",26.7,25.2,58.2,46.5],["china",71.9744,20.0148,136.3572,50.2521],["south_korea",123.3243,32.8108,131.4324,39.3784],["kamchatka",145.0,50.0,170.0,60.0],["east-asia",105.0866,22.0951,149.5847,49.9617],["southafrica",17.025,-34.975,32.025,-27.975],["eurasia",-30.0,0.0,160.0,80.0],["global",0.0,-71.75,360.0,71.75]];
+  function snowRegionSlug() {
+    var c = map.getCenter(), best = null;
+    SNOW_REGIONS.forEach(function (r) {
+      if (c.lng >= r[1] && c.lng <= r[3] && c.lat >= r[2] && c.lat <= r[4]) {
+        var a = (r[3] - r[1]) * (r[4] - r[2]);
+        if (!best || a < best[0]) best = [a, r[0]];
+      }
+    });
+    return best ? best[1] : "global";
+  }
+  // Days 8-15 live behind their membership: send Jeff to their own map (his own login works there), same area, first day past the free window.
+  function updateSnowMoreLink() {
+    var a = document.getElementById("snowMore");
+    if (!a) return;
+    var url = "https://www.snow-forecast.com/maps/" + snowRegionSlug();
+    if (snowTileMeta) {
+      var d = new Date(Date.parse(snowTileMeta.run) + 7 * 86400000);
+      var mm = String(d.getMonth() + 1), dd = String(d.getDate());
+      url += "?day=" + d.getFullYear() + "-" + (mm.length < 2 ? "0" : "") + mm + "-" + (dd.length < 2 ? "0" : "") + dd;
+    }
+    a.href = url;
   }
   function renderSnowScale() {
     var el = document.getElementById("snowScale"), lbl = document.getElementById("snowScaleLbl");
@@ -1196,8 +1226,8 @@ try {
     var w = snowTileWindows[snowTileIdx] || snowTileWindows[0];
     var set = SNOW_BANDS[w.palette] || SNOW_BANDS.short;
     el.innerHTML = set.colors.map(function (c) { return '<span class="snow-swatch" style="background:' + c + '"></span>'; }).join("");
-    var imp = unitMode === "ft";
-    var txt = set.mins.map(function (m) { return imp ? Math.round(m / 2.54 * 10) / 10 : m; }).join(" · ");
+    var imp = snowUseImperial();
+    var txt = set.mins.map(function (m) { return imp ? snowInch(m) : m; }).join(" · ");
     if (lbl) lbl.textContent = txt + "+" + (imp ? '"' : " cm");
   }
 
@@ -3038,6 +3068,9 @@ try {
     snowLegend.hidden = !snowEnabled;
     if (snowEnabled) startSnowTiles();
     updateSnowLayer();
+  });
+  ["mouseenter", "focus", "click"].forEach(function (ev) {
+    document.getElementById("snowMore").addEventListener(ev, updateSnowMoreLink);
   });
   // Coming back to the tab re-checks for a newer model run.
   document.addEventListener("visibilitychange", function () {
