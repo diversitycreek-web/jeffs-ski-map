@@ -368,26 +368,16 @@ try {
   .run-legend .swatch.lift { height: 5px; background: hsl(0, 82%, 42%); }
   .run-legend .swatch.band { height: 7px; box-shadow: none; }
 
-  .weather-legend {
+  .map-legend {
     position: absolute; left: 12px; top: 12px; padding: 7px 12px; background: var(--surface); border: 1px solid var(--border);
     border-radius: 8px; box-shadow: var(--shadow); font-size: 11px; color: var(--text-muted); z-index: 3; display: flex; align-items: center; gap: 8px;
   }
-  .weather-legend[hidden] { display: none; }
-  .weather-scale { display: flex; gap: 2px; }
-  .weather-scale-swatch { width: 10px; height: 10px; border-radius: 2px; }
-  #weatherBtn.is-active, #snowBtn.is-active { background: var(--chrome); border-color: var(--chrome); color: #fff; }
-  .snow-badge {
-    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .01em; padding: 2px 6px;
-    border-radius: 4px; white-space: nowrap; background: #e7f2fb; color: #1a6fb0; flex-shrink: 0;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .snow-badge { background: #17303f; color: #7ec3ec; }
-  }
-  :root[data-theme="dark"] .snow-badge { background: #17303f; color: #7ec3ec; }
-
+  .map-legend[hidden] { display: none; }
+  .snow-scale { display: flex; gap: 2px; }
+  .snow-swatch { width: 10px; height: 10px; border-radius: 2px; }
+  #snowBtn.is-active { background: var(--chrome); border-color: var(--chrome); color: #fff; }
   /* Snow forecast overlay: day picker in the legend + 7-day strip in popups */
   .snow-legend { flex-wrap: wrap; max-width: calc(100% - 24px); row-gap: 6px; }
-  #weatherLegend:not([hidden]) ~ #snowLegend { top: 56px; }
   .snow-days { display: flex; flex-wrap: wrap; gap: 4px; }
   .snow-day-chip {
     font: inherit; font-size: 11px; padding: 3px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap;
@@ -396,12 +386,6 @@ try {
   .snow-day-chip[aria-pressed="true"] { background: var(--chrome); border-color: var(--chrome); color: #fff; font-weight: 600; }
   .snow-scale-lbl { font-family: var(--font-mono); font-size: 10.5px; }
   .snow-scale-wrap { display: flex; align-items: center; gap: 6px; }
-  .snow-strip { display: flex; gap: 3px; margin-top: 8px; }
-  .snow-strip .d { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; color: var(--text-muted); }
-  .snow-strip .bar-wrap { height: 34px; width: 100%; display: flex; align-items: flex-end; }
-  .snow-strip .bar { width: 100%; border-radius: 2px 2px 0 0; }
-  .snow-strip .n { font-family: var(--font-mono); font-weight: 700; color: var(--text); white-space: nowrap; }
-  .snow-strip .n.zero { color: var(--text-muted); font-weight: 400; }
 
   .directions-error { color: var(--error); font-size: 12px; padding: 6px 20px; }
 
@@ -553,10 +537,6 @@ try {
           <button class="style-btn" id="topoBtn" type="button">Topo</button>
           <button class="style-btn" id="streetsBtn" type="button">Streets</button>
         </div>
-        <button class="toolbar-btn" id="weatherBtn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-          Weather
-        </button>
         <button class="toolbar-btn" id="snowBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11"/></svg>
           Snow
@@ -631,30 +611,12 @@ try {
     </button>
     <div class="map-stage">
       <div id="map"></div>
-      <div class="weather-legend" id="weatherLegend" hidden>
-        <span id="weatherTimestamp">Loading radar&hellip;</span>
-        <div class="weather-scale">
-          <span class="weather-scale-swatch" style="background:#6ec6ff"></span>
-          <span class="weather-scale-swatch" style="background:#3f8efc"></span>
-          <span class="weather-scale-swatch" style="background:#ffd93f"></span>
-          <span class="weather-scale-swatch" style="background:#ff6b3f"></span>
-          <span class="weather-scale-swatch" style="background:#e0245e"></span>
-        </div>
-        <span>Light &rarr; Heavy</span>
-        <span style="border-left:1px solid var(--border);padding-left:8px;margin-left:2px;"><span style="color:#3f8efc;font-weight:700;">H</span>/<span style="color:#e0245e;font-weight:700;">L</span> pressure centers</span>
-      </div>
-      <div class="weather-legend snow-legend" id="snowLegend" hidden>
-        <span id="snowTimestamp">Loading snow data&hellip;</span>
+      <div class="map-legend snow-legend" id="snowLegend" hidden>
+        <span id="snowTimestamp">Loading snow-forecast map&hellip;</span>
         <div class="snow-days" id="snowDays" role="group" aria-label="Forecast day"></div>
-        <span class="snow-scale-wrap"><div class="weather-scale" id="snowScale" title="Snowfall">
-          <span class="weather-scale-swatch" style="background:#9ad0f5"></span>
-          <span class="weather-scale-swatch" style="background:#4aa3e8"></span>
-          <span class="weather-scale-swatch" style="background:#7b61ff"></span>
-          <span class="weather-scale-swatch" style="background:#c13fd6"></span>
-          <span class="weather-scale-swatch" style="background:#ff2d87"></span>
-        </div>
+        <span class="snow-scale-wrap"><div class="snow-scale" id="snowScale" title="Snowfall"></div>
         <span class="snow-scale-lbl" id="snowScaleLbl"></span></span>
-        <span id="snowNote" style="border-left:1px solid var(--border);padding-left:8px;color:var(--text-muted);">Predicted new snow per resort &middot; model estimate, not resort-reported</span>
+        <span style="border-left:1px solid var(--border);padding-left:8px;color:var(--text-muted);">Daily snowfall forecast, snow-forecast.com map (NOAA GFS) &middot; purple = rain</span>
       </div>
       <div class="run-legend">
         <div class="row"><span class="region">Europe</span>
@@ -1092,503 +1054,27 @@ try {
   var blueDotsVisible = true;
 
   // ---------------------------------------------------------------------
-  // Weather radar — RainViewer's free, keyless public radar tiles
-  // (api.rainviewer.com). It publishes the last ~2 hours of precipitation
-  // radar as 10-minute frames; looping through them is what actually shows
-  // which way a system is moving — a single static frame can't convey
-  // direction, only a live/looped position over time can.
-  // ---------------------------------------------------------------------
-  var weatherEnabled = false;
-  var weatherHost = "";
-  var weatherFrames = [];
-  var weatherFrameIndex = 0;
-  var weatherAnimTimer = null;
-  var weatherFetchStarted = false;
-
-  // Each frame gets its own source+layer, all pre-added and loaded once,
-  // stacked in the same spot — "animating" is just flipping raster-opacity
-  // between them. The earlier version called source.setTiles() on a
-  // timer to swap one shared source's imagery, which aborts whatever
-  // that source was still fetching every time it fires — with 250x250+
-  // tiles in view that meant most frames never finished loading before
-  // being replaced, and the console filled with AbortErrors. Loading each
-  // frame exactly once and only ever toggling opacity avoids that outright.
-  function weatherTileUrl(frame) {
-    return weatherHost + frame.path + "/256/{z}/{x}/{y}/6/1_1.png";
-  }
-  function weatherLayerId(i) { return "weather-radar-layer-" + i; }
-  // Touch only the two layers that actually change (old frame -> 0, new
-  // frame -> 0.75) instead of re-setting all 13 every tick. Calling
-  // setPaintProperty on all of them each 600ms — even the 11 whose value
-  // isn't changing — was enough main-thread work to make the browser's
-  // timer fall behind, which showed up as the animation stalling for a
-  // beat and then jumping two frames at once to catch up, instead of
-  // advancing one frame smoothly each tick.
-  var weatherVisibleFrameIndex = -1;
-  function showWeatherFrame(i) {
-    if (weatherVisibleFrameIndex >= 0 && map.getLayer(weatherLayerId(weatherVisibleFrameIndex))) {
-      map.setPaintProperty(weatherLayerId(weatherVisibleFrameIndex), "raster-opacity", 0);
-    }
-    if (map.getLayer(weatherLayerId(i))) {
-      map.setPaintProperty(weatherLayerId(i), "raster-opacity", 0.75);
-    }
-    weatherVisibleFrameIndex = i;
-    weatherFrameIndex = i;
-    var frame = weatherFrames[i];
-    var d = new Date(frame.time * 1000);
-    var isLast = i === weatherFrames.length - 1;
-    var ts = document.getElementById("weatherTimestamp");
-    if (ts) ts.textContent = "Radar " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (isLast ? " (latest)" : "");
-  }
-  // map.addSource()/addLayer() throw synchronously (not a catchable-later
-  // emitted event) if called while the style is still mid-load/reprocess —
-  // the base map layers already guard against this (see tryAddDataLayers
-  // below); the weather/pressure layers didn't, so a click that landed
-  // during one of those windows threw, silently aborting the rest of the
-  // click handler (startWeatherAnimation() never ran) with only a console
-  // error to show for it — which is exactly why the toggle sometimes
-  // looked like it did nothing, or the animation seemed to freeze.
-  //
-  // Deliberately does NOT gate on map.isStyleLoaded(): once a large data
-  // layer's features (runs/lifts, tens of thousands of points) are in the
-  // style, that flag can stay false indefinitely — MapLibre keeps it false
-  // while it's still background-processing those large sources — even though
-  // addSource()/addLayer() themselves work fine well before then (the
-  // actual failure window is only the brief initial style-parse). Polling
-  // isStyleLoaded() here meant weather/pressure toggled after page load
-  // would poll for a flag that might never flip back true and give up
-  // silently. Try the real operation instead and only retry on its own
-  // thrown error, which reflects the actual condition we care about.
-  function whenStyleReady(fn, attempt) {
-    attempt = attempt || 0;
-    try {
-      fn();
-    } catch (e) {
-      if (attempt > 240) return; // ~60s cap
-      setTimeout(function () { whenStyleReady(fn, attempt + 1); }, 250);
-    }
-  }
-  function ensureWeatherLayer() { whenStyleReady(ensureWeatherLayerNow); }
-  function ensureWeatherLayerNow() {
-    if (!weatherFrames.length) return;
-    var beforeId = map.getLayer("all-areas-dot") ? "all-areas-dot" : undefined;
-    weatherFrames.forEach(function (frame, i) {
-      var srcId = "weather-radar-src-" + i;
-      if (!map.getSource(srcId)) {
-        map.addSource(srcId, { type: "raster", tiles: [weatherTileUrl(frame)], tileSize: 256 });
-      }
-      if (!map.getLayer(weatherLayerId(i))) {
-        map.addLayer({
-          id: weatherLayerId(i), type: "raster", source: srcId,
-          paint: { "raster-opacity": 0, "raster-fade-duration": 0 },
-          layout: { visibility: weatherEnabled ? "visible" : "none" }
-        }, beforeId);
-      } else {
-        map.setLayoutProperty(weatherLayerId(i), "visibility", weatherEnabled ? "visible" : "none");
-      }
-    });
-    showWeatherFrame(weatherFrameIndex);
-  }
-  function setWeatherLayersVisible(visible) {
-    weatherFrames.forEach(function (frame, i) {
-      if (map.getLayer(weatherLayerId(i))) map.setLayoutProperty(weatherLayerId(i), "visibility", visible ? "visible" : "none");
-    });
-  }
-  function stopWeatherAnimation() {
-    if (weatherAnimTimer) { clearInterval(weatherAnimTimer); weatherAnimTimer = null; }
-  }
-  function startWeatherAnimation() {
-    stopWeatherAnimation();
-    showWeatherFrame(weatherFrameIndex);
-    weatherAnimTimer = setInterval(function () {
-      showWeatherFrame((weatherFrameIndex + 1) % weatherFrames.length);
-    }, 600);
-  }
-  // ---------------------------------------------------------------------
-  // H/L pressure centers — Open-Meteo's free, keyless forecast API
-  // (batched lat/lon queries), sampled on finer per-region grids over the
-  // areas the map's actual resorts are in, then a local-extrema scan per
-  // region: a grid point clearing all its neighbors (incl. diagonals) by
-  // a real margin gets marked L/H. This is a simplified read of the same
-  // live pressure_msl data synoptic charts are built from, not an
-  // official NOAA/OPC surface analysis — good enough to see where the
-  // big systems are, not authoritative frontal positioning.
-  //
-  // One coarse world-spanning grid originally missed most continental
-  // systems: at 12°×15° spacing a real high/low center often falls
-  // between grid points rather than on one, so no single sample point
-  // reads as strictly more extreme than its neighbors even when a real
-  // system is sitting right there — only the deepest, broadest oceanic
-  // systems were coarse enough to register. Smaller regions at tighter
-  // spacing resolve real systems far more often.
-  // ---------------------------------------------------------------------
-  var lastPressureExtrema = null;
-  var PRESSURE_EXTREMA_MARGIN = 1.5; // hPa a point must clear its neighbors by
-  // Wide, roughly world-spanning coverage rather than just the regions
-  // immediately around pass resorts — the blue-dot layer alone has ski
-  // areas as far out as the Atlas Mountains, the Himalayas, and central
-  // China, and H/L systems over the ocean/desert between regions are
-  // still worth showing. Coarser steps on the newer, larger regions keep
-  // the total grid (and Open-Meteo request volume) reasonable.
-  var PRESSURE_REGIONS = [
-    { latMin: 20, latMax: 72, lonMin: -170, lonMax: -50, step: 5 },  // North America
-    // Europe gets a much finer grid than everywhere else (2° vs 4-6°,
-    // split into two boxes to keep each request reasonably sized) — this
-    // is the region pass resorts actually cluster in, and a coarse 4°
-    // spacing was missing most real local systems entirely.
-    { latMin: 30, latMax: 72, lonMin: -25, lonMax: 15, step: 2 },    // Europe west
-    { latMin: 30, latMax: 72, lonMin: 17, lonMax: 45, step: 2 },     // Europe east (starts past the west box's edge, no shared boundary column)
-    { latMin: 5, latMax: 60, lonMin: 45, lonMax: 150, step: 6 },     // Russia / Central Asia / East Asia / Japan
-    { latMin: -48, latMax: -10, lonMin: 108, lonMax: 180, step: 5 }, // Australia / NZ
-    { latMin: -55, latMax: 12, lonMin: -82, lonMax: -34, step: 6 },  // South America
-    { latMin: -35, latMax: 37, lonMin: -18, lonMax: 52, step: 6 },   // Africa
-    { latMin: 5, latMax: 45, lonMin: 35, lonMax: 100, step: 6 }      // Middle East / South Asia (India, Himalayas)
-  ];
-  function extremaForRegion(region, data) {
-    var latVals = [], lonVals = [];
-    for (var lat = region.latMin; lat <= region.latMax; lat += region.step) latVals.push(lat);
-    for (var lon = region.lonMin; lon <= region.lonMax; lon += region.step) lonVals.push(lon);
-    var grid = latVals.map(function () { return lonVals.map(function () { return null; }); });
-    data.forEach(function (pt, i) {
-      var li = Math.floor(i / lonVals.length), lj = i % lonVals.length;
-      var p = pt.current && pt.current.pressure_msl;
-      if (typeof p === "number") grid[li][lj] = p;
-    });
-    var extrema = [];
-    for (var li = 0; li < latVals.length; li++) {
-      for (var lj = 0; lj < lonVals.length; lj++) {
-        var v = grid[li][lj];
-        if (v == null) continue;
-        var neighbors = [];
-        for (var di = -1; di <= 1; di++) {
-          for (var dj = -1; dj <= 1; dj++) {
-            if (di === 0 && dj === 0) continue;
-            var ni = li + di, nj = lj + dj;
-            if (ni >= 0 && ni < latVals.length && nj >= 0 && nj < lonVals.length && grid[ni][nj] != null) neighbors.push(grid[ni][nj]);
-          }
-        }
-        if (neighbors.length < 4) continue;
-        var isHigh = neighbors.every(function (n) { return v - n >= PRESSURE_EXTREMA_MARGIN; });
-        var isLow = neighbors.every(function (n) { return n - v >= PRESSURE_EXTREMA_MARGIN; });
-        if (isHigh || isLow) {
-          extrema.push({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [lonVals[lj], latVals[li]] },
-            properties: { kind: isHigh ? "H" : "L", val: Math.round(v) }
-          });
-        }
-      }
-    }
-    return extrema;
-  }
-  // One combined request for every region instead of 8 separate ones.
-  // Originally each region was its own fetch (briefly staggered to avoid
-  // bursting); that turned out to trip Open-Meteo's request-count-based
-  // quota much faster than necessary — 8 requests every refresh adds up
-  // fast. A single request with every region's coordinates concatenated
-  // together covers the same ground for 1/8th the requests. The response
-  // comes back as one flat array in request order, so each region's own
-  // slice is pulled back out by the point-count it contributed.
-  //
-  // POST, not GET: concatenating 1700+ points into a GET query string
-  // produces a URL tens of thousands of characters long, which browsers
-  // refuse to send at all (net::ERR_FAILED, not even a clean HTTP error —
-  // this silently broke the grid entirely until caught). Open-Meteo
-  // accepts the same parameters as a JSON body over POST, which has no
-  // such length ceiling.
-  var pressureRefreshTimer = null;
-  function fetchPressureGrid(retryCount) {
-    retryCount = retryCount || 0;
-    var allLats = [], allLons = [], slices = [];
-    PRESSURE_REGIONS.forEach(function (region) {
-      var start = allLats.length;
-      for (var lat = region.latMin; lat <= region.latMax; lat += region.step) {
-        for (var lon = region.lonMin; lon <= region.lonMax; lon += region.step) {
-          allLats.push(lat); allLons.push(lon);
-        }
-      }
-      slices.push({ region: region, start: start, count: allLats.length - start });
-    });
-    // No "timezone" field — Open-Meteo requires it to be an array (one per
-    // location) once latitude/longitude are arrays; sending it as a plain
-    // string ("UTC") on a multi-location request is rejected outright
-    // ("Value was not of type 'Array<Any>' at path 'timezone'"), which was
-    // actually breaking every pressure fetch since the POST switch — the
-    // earlier "fixed" deploy was never actually confirmed with a live
-    // success response (quota-exhausted at the time), so this went
-    // unnoticed. Not needed anyway: extremaForRegion() only reads
-    // pressure_msl, never a time.
-    //
-    // Also: Open-Meteo caps a single request at 1000 locations
-    // ("Only up to 1000 locations can be requested at once") — the full
-    // grid is 1708 points, so split into chunks and merge the responses
-    // back into one flat array in the same order, so the per-region index
-    // slicing below still lines up correctly. This was ALSO silently
-    // broken this whole time, masked first by the URL-length bug, then by
-    // the timezone bug above — never actually surfaced until both were
-    // cleared.
-    var CHUNK = 900;
-    var chunks = [];
-    for (var i = 0; i < allLats.length; i += CHUNK) {
-      chunks.push({ lat: allLats.slice(i, i + CHUNK), lon: allLons.slice(i, i + CHUNK) });
-    }
-    Promise.all(chunks.map(function (c) {
-      return fetch("https://api.open-meteo.com/v1/forecast", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ latitude: c.lat, longitude: c.lon, current: ["pressure_msl"] })
-      }).then(function (r) { return r.json(); });
-    }))
-      .then(function (results) {
-        var data = [];
-        results.forEach(function (chunkData) {
-          if (!Array.isArray(chunkData)) throw new Error((chunkData && chunkData.reason) || "unexpected pressure response");
-          data = data.concat(chunkData);
-        });
-        var extrema = [];
-        slices.forEach(function (slice) {
-          extrema = extrema.concat(extremaForRegion(slice.region, data.slice(slice.start, slice.start + slice.count)));
-        });
-        lastPressureExtrema = extrema;
-        var src = map.getSource("pressure-extrema");
-        if (src) {
-          src.setData({ type: "FeatureCollection", features: extrema }); // updating an existing source's data doesn't need the style-ready guard
-        } else {
-          ensurePressureLayer(); // creating it does — see whenStyleReady above
-        }
-        if (!pressureRefreshTimer) {
-          // Its own refresh cadence, independent of the radar's 5-minute
-          // one — pressure systems don't move fast enough to need that.
-          // Skipped entirely while the tab is backgrounded/hidden — Jeff
-          // only glances at this a few times a day, but a tab left open
-          // in the background would otherwise keep polling every 2 min
-          // around the clock and could burn through Open-Meteo's daily
-          // quota well before he actually looks again. visibilitychange
-          // below fires an immediate catch-up fetch when he comes back.
-          pressureRefreshTimer = setInterval(function () { if (!document.hidden) fetchPressureGrid(); }, PRESSURE_REFRESH_MS);
-        }
-      })
-      .catch(function () {
-        // One request failing here means the whole grid is temporarily
-        // unavailable, not a partial region — retry a couple times with
-        // backoff (covers a transient per-minute-style limit); if it's
-        // the daily quota instead, retrying costs nothing extra since
-        // it's still just one request either way, and simply won't
-        // succeed until the quota resets.
-        if (retryCount < 2) {
-          setTimeout(function () { fetchPressureGrid(retryCount + 1); }, 3000 * (retryCount + 1));
-        }
-      });
-  }
-  // Re-adds the source from the last successful fetch if a style switch
-  // wiped it (setStyle() drops every custom source/layer, geojson ones
-  // included) — otherwise the markers would just vanish until the next
-  // periodic refetch, up to 5 minutes later.
-  function ensurePressureLayer() { whenStyleReady(ensurePressureLayerNow); }
-  function ensurePressureLayerNow() {
-    if (!map.getSource("pressure-extrema") && lastPressureExtrema) {
-      map.addSource("pressure-extrema", { type: "geojson", data: { type: "FeatureCollection", features: lastPressureExtrema } });
-    }
-    if (!map.getSource("pressure-extrema")) return;
-    if (!map.getLayer("pressure-extrema-label")) {
-      map.addLayer({
-        id: "pressure-extrema-label", type: "symbol", source: "pressure-extrema",
-        layout: {
-          "text-field": ["concat", ["get", "kind"], "\n", ["get", "val"]],
-          "text-font": ["Noto Sans Regular"], "text-size": 15, "text-line-height": 1,
-          "text-allow-overlap": true, visibility: weatherEnabled ? "visible" : "none"
-        },
-        paint: {
-          "text-color": ["match", ["get", "kind"], "H", "#3f8efc", "#e0245e"],
-          "text-halo-color": "#ffffff", "text-halo-width": 1.8
-        }
-      });
-    } else {
-      map.setLayoutProperty("pressure-extrema-label", "visibility", weatherEnabled ? "visible" : "none");
-    }
-  }
-
-  // ---------------------------------------------------------------------
-  // Snow — new-snow/base-depth per resort, via Open-Meteo (same free,
-  // no-key provider already used for pressure above). Not resort-reported
-  // conditions like OnTheSnow (their real snow-report data is a paid
-  // commercial license, not something to scrape) — this is a weather
-  // model's estimate at each resort's coordinates, which is close enough
-  // to be genuinely useful and is free/legal to use. One batched request
-  // covers every pass resort's coordinates at once (confirmed up to ~300
-  // in a single call), refreshed periodically since it's a same-day
-  // snapshot, not a live feed.
+  // Snow — the snow-forecast.com forecast map, in Jeff's own view only
+  // (the guest link has no Snow button and never contacts their server).
+  // Their public map tiles are drawn straight from their server into this
+  // map, so nothing of theirs is copied or stored here. Only the days their
+  // site shows to every visitor are offered — the longer-range days are
+  // members-only on their site and are deliberately not requested. The
+  // tiles come with their own colours and ranges (NOAA GFS model, with a
+  // terrain correction on their side). This replaced the earlier Open-Meteo
+  // per-resort snow numbers and the RainViewer radar / pressure-centre
+  // Weather layer, which were removed at Jeff's request.
   // ---------------------------------------------------------------------
   var snowEnabled = false;
-  var snowByCoord = {};
-  var snowDates = [];          // ISO dates for forecast day 0..6 (day 0 = today)
-  var snowLoadedAt = 0;        // ms timestamp of the data currently on screen
-  var snowFetchStarted = false;
-  var snowFetchToken = 0;
-  var snowDayIdx = -1;         // -1 = 7-day total, 0..6 = that single day
-  var SNOW_DAYS = 7;
-  var SNOW_FRESH_MS = 60 * 60 * 1000;      // reuse a saved forecast this long before re-asking the feed
-  var SNOW_CACHE_KEY = "jeffsSkiMap.snowFc.v1";
-  var SNOW_COLORS = ["#9ad0f5", "#4aa3e8", "#7b61ff", "#c13fd6", "#ff2d87"]; // >=1, >=5, >=15, >=30, >=50 cm
-  var snowRefreshTimer = null;
-  function snowCoordKey(lat, lng) { return lat.toFixed(4) + "," + lng.toFixed(4); }
-  function snowUseImperial(loc) { return unitMode === "ft" || (unitMode === "auto" && isUSLoc(loc)); }
-  function fmtSnowCm(cm, loc) {
-    if (cm == null) return null;
-    return snowUseImperial(loc) ? (Math.round(cm / 2.54 * 10) / 10) + '"' : Math.round(cm) + "cm";
-  }
-  function fmtTempC(c, loc) {
-    if (c == null) return "";
-    return snowUseImperial(loc) ? Math.round(c * 9 / 5 + 32) + "°F" : Math.round(c) + "°C";
-  }
-  function snowColor(cm) {
-    return cm >= 50 ? SNOW_COLORS[4] : cm >= 30 ? SNOW_COLORS[3] : cm >= 15 ? SNOW_COLORS[2] : cm >= 5 ? SNOW_COLORS[1] : SNOW_COLORS[0];
-  }
-  function snowDayLabel(i) {
-    var iso = snowDates[i];
-    if (!iso) return i === 0 ? "Today" : "+" + i;
-    if (i === 0) return "Today";
-    return new Date(iso + "T12:00:00").toLocaleDateString([], { weekday: "short", day: "numeric" });
-  }
-  function snowFcValue(s) {
-    if (!s || !s.days) return null;
-    if (snowDayIdx < 0) return s.total;
-    return s.days[snowDayIdx] ? s.days[snowDayIdx].cm : null;
-  }
-
-  // One batched request covers every pass resort at once; the answer is also
-  // saved in localStorage so reloads, tab switches and a friend opening the
-  // link all reuse it for an hour instead of re-asking the free feed (which
-  // has a per-IP daily cap), and so a saved forecast can still be shown if
-  // the feed is briefly down or over its cap.
-  function readSnowCache() {
-    try {
-      var c = JSON.parse(localStorage.getItem(SNOW_CACHE_KEY) || "null");
-      if (c && c.byCoord && c.dates && c.t && Date.now() - c.t < 12 * 3600 * 1000) return c;
-    } catch (e) {}
-    return null;
-  }
-  function writeSnowCache(byCoord, dates, t) {
-    try { localStorage.setItem(SNOW_CACHE_KEY, JSON.stringify({ t: t, dates: dates, byCoord: byCoord })); } catch (e) {}
-  }
-  function snowStamp(t, note) {
-    var ts = document.getElementById("snowTimestamp");
-    if (ts) ts.textContent = note + new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }
-  function applySnowData(byCoord, dates, t) {
-    snowByCoord = byCoord; snowDates = dates; snowLoadedAt = t;
-    renderSnowChips();
-    refreshSnowVisuals();
-  }
-  function startSnow() {
-    var c = readSnowCache();
-    if (c) {
-      applySnowData(c.byCoord, c.dates, c.t);
-      snowStamp(c.t, "Forecast updated ");
-    }
-    if (!c || Date.now() - c.t > SNOW_FRESH_MS) {
-      if (!c) document.getElementById("snowTimestamp").textContent = "Loading snow forecast…";
-      fetchSnowData();
-    } else {
-      snowFetchStarted = true;
-      armSnowRefresh();
-    }
-  }
-  function armSnowRefresh() {
-    if (snowRefreshTimer) return;
-    // Same background-tab guard as pressure — and only refetch once the
-    // data on screen is actually stale.
-    snowRefreshTimer = setInterval(function () {
-      if (!document.hidden && Date.now() - snowLoadedAt > SNOW_FRESH_MS) fetchSnowData();
-    }, 10 * 60 * 1000);
-  }
-  function fetchSnowData(retryCount, token) {
-    retryCount = retryCount || 0;
-    if (token === undefined) { snowFetchToken++; token = snowFetchToken; }
-    snowFetchStarted = true;
-    var coords = [];
-    var seen = {};
-    PASSES.forEach(function (p) {
-      p.resorts.forEach(function (r) {
-        var k = snowCoordKey(r.lat, r.lng);
-        if (seen[k]) return;
-        seen[k] = true;
-        coords.push({ key: k, lat: r.lat, lng: r.lng });
-      });
-    });
-    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + coords.map(function (c) { return c.lat; }).join(",")
-      + "&longitude=" + coords.map(function (c) { return c.lng; }).join(",")
-      + "&current=snow_depth&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=1&forecast_days=" + SNOW_DAYS + "&timezone=auto";
-    fetch(url).then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (token !== snowFetchToken) return; // superseded by a newer fetch cycle
-        if (!Array.isArray(data)) {
-          var err = new Error((data && data.reason) || "unexpected response");
-          err.overLimit = /limit exceeded/i.test(err.message);
-          throw err;
-        }
-        var byCoord = {};
-        var dates = null;
-        data.forEach(function (entry, i) {
-          var c = coords[i];
-          if (!c || !entry.daily) return;
-          if (!dates && entry.daily.time) dates = entry.daily.time.slice(1, 1 + SNOW_DAYS);
-          var sf = entry.daily.snowfall_sum || [], hi = entry.daily.temperature_2m_max || [], lo = entry.daily.temperature_2m_min || [];
-          var days = [], total = 0;
-          for (var d = 0; d < SNOW_DAYS; d++) {
-            var cm = sf[d + 1] == null ? null : sf[d + 1];
-            if (cm != null) total += cm;
-            days.push({ cm: cm, hi: hi[d + 1], lo: lo[d + 1] });
-          }
-          byCoord[c.key] = {
-            new24h: sf[0] == null ? null : sf[0],   // yesterday, the last fully-completed day
-            today: sf[1], forecast: sf[2],
-            depthCm: entry.current && entry.current.snow_depth != null ? entry.current.snow_depth * 100 : null,
-            days: days, total: total
-          };
-        });
-        if (!dates) throw new Error("no forecast days");
-        var now = Date.now();
-        writeSnowCache(byCoord, dates, now);
-        applySnowData(byCoord, dates, now);
-        snowStamp(now, "Forecast updated ");
-        armSnowRefresh();
-      })
-      .catch(function (e) {
-        if (token !== snowFetchToken) return;
-        // A daily-cap answer won't clear in seconds, so don't hammer it with retries.
-        if (!(e && e.overLimit) && retryCount < 3) {
-          setTimeout(function () { fetchSnowData(retryCount + 1, token); }, 1500 * (retryCount + 1));
-          return;
-        }
-        var ts = document.getElementById("snowTimestamp");
-        if (snowLoadedAt) {
-          snowStamp(snowLoadedAt, "Saved forecast from ");
-          if (ts) ts.textContent += " (live feed unavailable)";
-        } else if (ts) {
-          ts.textContent = e && e.overLimit ? "Snow feed is over its daily limit — try again tomorrow" : "Snow forecast unavailable — try again later";
-        }
-      });
-  }
-
-  // ---------------------------------------------------------------------
-  // snow-forecast.com forecast map. Jeff's own view only (not the guest
-  // link): their public map tiles, drawn straight from their server into
-  // this map, so nothing of theirs is copied or stored here. Only the days
-  // their site shows to every visitor are offered — the longer-range days
-  // are members-only on their site and are deliberately not requested.
-  // The tiles come with their own colours and ranges (GFS model, NOAA, with
-  // a terrain correction on their side).
-  // ---------------------------------------------------------------------
   var SNOW_TILES = !SKIMAP_GUEST;
   var SNOW_TILES_BASE = "https://api2.weather-forecast.com/v1/precipitation-tiles";
-  var snowTilesFailed = false;
   var snowTileMeta = null, snowTileMetaAt = 0, snowTileWindows = [], snowTileIdx = 0;
   var SNOW_BANDS = {
     short: { mins: [0.5, 5, 10, 15, 25, 40], colors: ["#24f04d", "#ff9600", "#64ffc8", "#ff64ff", "#ffff00", "#ff0000"] },
     sum: { mins: [1, 10, 25, 50, 100, 150], colors: ["#24f04d", "#ff9600", "#64ffc8", "#ff64ff", "#ffff00", "#ff0000"] }
   };
-  function snowTilesActive() { return SNOW_TILES && !snowTilesFailed; }
+  function snowUseImperial(loc) { return unitMode === "ft" || (unitMode === "auto" && isUSLoc(loc)); }
+  function snowTilesActive() { return SNOW_TILES; }
   function snowIsoZ(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
   function snowCeil3h(ms) { return Math.ceil(ms / 10800000) * 10800000; }
   function buildSnowWindows(meta) {
@@ -1643,6 +1129,11 @@ try {
       }, before);
     }
   }
+  function updateSnowLayer() {
+    ["snowfc-t-rain", "snowfc-t-snow"].forEach(function (id) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", snowEnabled ? "visible" : "none");
+    });
+  }
   function applySnowTileWindow() {
     var w = snowTileWindows[snowTileIdx];
     if (!w) return;
@@ -1671,12 +1162,7 @@ try {
       })
       .catch(function () {
         if (snowTileMeta) return;   // keep what is already on screen
-        // Their map is unreachable: fall back to the per-resort forecast.
-        snowTilesFailed = true;
-        renderSnowChips();
-        renderSnowScale();
-        if (!snowFetchStarted) startSnow();
-        refreshSnowVisuals();
+        snowStatus("Snow-forecast map unavailable — try again later");
       });
   }
   function fmtSnowRange(p, loc) {
@@ -1704,207 +1190,33 @@ try {
     return text ? { label: w.label, text: text } : null;
   }
   function renderSnowScale() {
-    var el = document.getElementById("snowScale"), lbl = document.getElementById("snowScaleLbl"), note = document.getElementById("snowNote");
+    var el = document.getElementById("snowScale"), lbl = document.getElementById("snowScaleLbl");
     if (!el) return;
-    var tile = snowTilesActive() && snowTileWindows.length;
-    var cols, mins;
-    if (tile) {
-      var w = snowTileWindows[snowTileIdx] || snowTileWindows[0];
-      var set = SNOW_BANDS[w.palette] || SNOW_BANDS.short;
-      cols = set.colors; mins = set.mins;
-    } else {
-      cols = SNOW_COLORS; mins = [1, 5, 15, 30, 50];
-    }
-    el.innerHTML = cols.map(function (c) { return '<span class="weather-scale-swatch" style="background:' + c + '"></span>'; }).join("");
+    if (!snowTileWindows.length) { el.innerHTML = ""; if (lbl) lbl.textContent = ""; return; }
+    var w = snowTileWindows[snowTileIdx] || snowTileWindows[0];
+    var set = SNOW_BANDS[w.palette] || SNOW_BANDS.short;
+    el.innerHTML = set.colors.map(function (c) { return '<span class="snow-swatch" style="background:' + c + '"></span>'; }).join("");
     var imp = unitMode === "ft";
-    var txt = mins.map(function (m) { return imp ? Math.round(m / 2.54 * 10) / 10 : m; }).join(" · ");
+    var txt = set.mins.map(function (m) { return imp ? Math.round(m / 2.54 * 10) / 10 : m; }).join(" · ");
     if (lbl) lbl.textContent = txt + "+" + (imp ? '"' : " cm");
-    if (note) note.textContent = tile
-      ? "Daily snowfall forecast, snow-forecast.com map (NOAA GFS) · purple = rain"
-      : "Predicted new snow per resort · model estimate, not resort-reported";
   }
 
-  // Day picker in the legend: totals/days from the forecast map, or (guest
-  // link / fallback) 7-day total then one chip per forecast day.
+  // Day picker in the legend: the 3-day total, then one chip per day.
   function renderSnowChips() {
     var wrap = document.getElementById("snowDays");
     if (!wrap) return;
     wrap.innerHTML = "";
-    var tile = snowTilesActive();
-    function chip(idx, label) {
+    snowTileWindows.forEach(function (w, idx) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "snow-day-chip"; b.textContent = label; b.dataset.idx = String(idx);
-      b.setAttribute("aria-pressed", String(idx === (tile ? snowTileIdx : snowDayIdx)));
+      b.type = "button"; b.className = "snow-day-chip"; b.textContent = w.label; b.dataset.idx = String(idx);
+      b.setAttribute("aria-pressed", String(idx === snowTileIdx));
       b.addEventListener("click", function () {
-        if (tile) { snowTileIdx = idx; applySnowTileWindow(); } else { snowDayIdx = idx; }
+        snowTileIdx = idx;
+        applySnowTileWindow();
         wrap.querySelectorAll(".snow-day-chip").forEach(function (el) { el.setAttribute("aria-pressed", String(Number(el.dataset.idx) === idx)); });
-        if (!tile) refreshSnowVisuals();
       });
       wrap.appendChild(b);
-    }
-    if (tile) {
-      snowTileWindows.forEach(function (w, i) { chip(i, w.label); });
-    } else {
-      chip(-1, "7-day total");
-      for (var i = 0; i < snowDates.length; i++) chip(i, snowDayLabel(i));
-    }
-  }
-
-  // The forecast layer: one halo + number per visible pass resort, for the
-  // chosen day. Built from the same entries that drive the pins, so the pass
-  // toggles and stat filters hide a resort's snow number along with its pin.
-  function snowFcGeoJSON() {
-    var feats = [], seen = {};
-    if (snowEnabled && !(snowTilesActive() && snowTileWindows.length)) {
-      (allEntries || []).forEach(function (e) {
-        var r = e.resort;
-        if (!activePasses[e.pass.key] || !passesStatFilters(r.osmId)) return;
-        var k = snowCoordKey(r.lat, r.lng);
-        if (seen[k]) return;
-        seen[k] = 1;
-        var v = snowFcValue(snowByCoord[k]);
-        if (v == null || v < 1) return;
-        feats.push({ type: "Feature", properties: { cm: v, label: fmtSnowCm(v, locLabel(r)) }, geometry: { type: "Point", coordinates: [r.lng, r.lat] } });
-      });
-    }
-    return { type: "FeatureCollection", features: feats };
-  }
-  function updateSnowLayer() {
-    var src = map.getSource("snowfc");
-    if (src) src.setData(snowFcGeoJSON());
-    ["snowfc-halo", "snowfc-label", "snowfc-t-rain", "snowfc-t-snow"].forEach(function (id) {
-      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", snowEnabled ? "visible" : "none");
     });
-  }
-  function ensureSnowLayer() {
-    if (!map.getSource("snowfc")) map.addSource("snowfc", { type: "geojson", data: snowFcGeoJSON() });
-    var vis = snowEnabled ? "visible" : "none";
-    if (!map.getLayer("snowfc-halo")) {
-      map.addLayer({
-        id: "snowfc-halo", type: "circle", source: "snowfc", layout: { visibility: vis },
-        paint: {
-          "circle-radius": ["interpolate", ["linear"], ["get", "cm"], 1, 10, 5, 12, 15, 15, 30, 19, 60, 24],
-          "circle-color": ["step", ["get", "cm"], SNOW_COLORS[0], 5, SNOW_COLORS[1], 15, SNOW_COLORS[2], 30, SNOW_COLORS[3], 50, SNOW_COLORS[4]],
-          "circle-opacity": 0.5, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.9
-        }
-      });
-    }
-    if (!map.getLayer("snowfc-label")) {
-      map.addLayer({
-        id: "snowfc-label", type: "symbol", source: "snowfc",
-        layout: {
-          visibility: vis, "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 12,
-          "text-offset": [0, 2.2], "symbol-sort-key": ["*", -1, ["get", "cm"]], "text-allow-overlap": false
-        },
-        paint: { "text-color": "#ffffff", "text-halo-color": "rgba(8,34,60,0.92)", "text-halo-width": 1.8 }
-      });
-    }
-  }
-
-  // The 7-day strip shown in a resort's popup.
-  function snowStripNode(s, loc) {
-    var wrap = document.createElement("div");
-    var max = 10;
-    s.days.forEach(function (d) { if (d.cm != null && d.cm > max) max = d.cm; });
-    var html = '<div class="snow-strip">';
-    s.days.forEach(function (d, i) {
-      var cm = d.cm == null ? 0 : d.cm;
-      var has = cm >= 1;
-      var h = has ? Math.max(3, Math.round(34 * cm / max)) : 2;
-      var tip = snowDayLabel(i) + ": " + (has ? fmtSnowCm(cm, loc) : "no snow") + (d.hi != null ? " · " + fmtTempC(d.hi, loc) + " / " + fmtTempC(d.lo, loc) : "");
-      var wd = snowDates[i] ? new Date(snowDates[i] + "T12:00:00").toLocaleDateString([], { weekday: "short" }).slice(0, 3) : "";
-      html += '<div class="d" title="' + tip.replace(/"/g, "&quot;") + '"><div class="bar-wrap"><div class="bar" style="height:' + h + "px;background:" + (has ? snowColor(cm) : "var(--border)") + '"></div></div>'
-        + '<span class="n' + (has ? "" : " zero") + '">' + (has ? Math.round(snowUseImperial(loc) ? cm / 2.54 * 10 : cm * 10) / 10 : "–") + "</span><span>" + wd + "</span></div>";
-    });
-    html += "</div>";
-    wrap.innerHTML = html;
-    return wrap;
-  }
-  // Re-renders every visible snow badge (resort list rows), the map layer and
-  // the legend scale — called after a fetch completes and whenever the Snow
-  // toggle, the chosen day, a filter or the unit mode changes.
-  function refreshSnowVisuals() {
-    document.querySelectorAll(".snow-badge").forEach(function (el) {
-      var k = el.dataset.snowCoord;
-      var s = snowByCoord[k];
-      var loc = el.dataset.snowLoc || "";
-      var v = s ? snowFcValue(s) : null;
-      if (!snowEnabled || !s || v == null || v < 1) { el.hidden = true; return; }
-      el.hidden = false;
-      el.textContent = "❄ " + fmtSnowCm(v, loc);
-      el.title = (snowDayIdx < 0 ? "Next 7 days: " : snowDayLabel(snowDayIdx) + ": ") + fmtSnowCm(v, loc)
-        + (s.new24h != null ? " · Last 24h: " + fmtSnowCm(s.new24h, loc) : "")
-        + (s.depthCm != null ? " · Base depth: " + fmtSnowCm(s.depthCm, loc) : "");
-    });
-    renderSnowScale();
-    updateSnowLayer();
-  }
-
-  // RainViewer's cache only holds ~2 hours of frames — a session left
-  // running longer than that would otherwise keep pointing at frame paths
-  // that have since rolled off (those 404, which some servers report as a
-  // CORS failure rather than a clean 404 since the error response skips
-  // the CORS header entirely). Refetching periodically and discarding the
-  // old layer set keeps every frame path currently in use valid.
-  var WEATHER_REFRESH_MS = 5 * 60 * 1000;
-  var PRESSURE_REFRESH_MS = 2 * 60 * 1000; // Jeff: only opens the map a few times a day, so a snappier in-session refresh is fine — daily total stays low either way
-  var weatherRefreshTimer = null;
-  function purgeWeatherLayers() {
-    for (var i = 0; i < 20; i++) {
-      if (map.getLayer(weatherLayerId(i))) map.removeLayer(weatherLayerId(i));
-      if (map.getSource("weather-radar-src-" + i)) map.removeSource("weather-radar-src-" + i);
-    }
-  }
-  // A fetch cycle (the initial attempt plus whatever retries it spawns)
-  // carries a token identifying it. If a newer cycle starts — the user
-  // toggled off and back on, or the periodic refresh fired — while an
-  // older cycle's retry is still pending, that older retry's eventual
-  // success or failure is stale and must not overwrite state a newer,
-  // faster cycle already set correctly.
-  var weatherFetchToken = 0;
-  function fetchWeatherFrames(retryCount, token) {
-    retryCount = retryCount || 0;
-    if (token === undefined) { weatherFetchToken++; token = weatherFetchToken; }
-    weatherFetchStarted = true;
-    fetch("https://api.rainviewer.com/public/weather-maps.json")
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (token !== weatherFetchToken) return; // superseded by a newer fetch cycle
-        var oldFrameCount = weatherFrames.length;
-        weatherHost = data.host;
-        weatherFrames = (data.radar && data.radar.past) || [];
-        weatherFrameIndex = Math.max(0, weatherFrames.length - 1);
-        if (!weatherFrames.length) throw new Error("empty frame list");
-        if (oldFrameCount) purgeWeatherLayers(); // this is a refresh, not the first load — drop stale frame paths first
-        if (weatherEnabled) { ensureWeatherLayer(); startWeatherAnimation(); }
-        // Only kick off pressure on the very first successful radar fetch —
-        // it manages its own much-longer refresh cadence from there (see
-        // fetchPressureGrid), rather than re-fetching on every 5-minute
-        // radar refresh too.
-        if (!oldFrameCount) fetchPressureGrid();
-        if (!weatherRefreshTimer) {
-          // Same background-tab guard as pressure/snow — this is RainViewer,
-          // not Open-Meteo, so it isn't the quota risk, but there's no
-          // reason to keep re-fetching radar frames for a hidden tab either.
-          weatherRefreshTimer = setInterval(function () { if (!document.hidden) fetchWeatherFrames(); }, WEATHER_REFRESH_MS);
-        }
-      })
-      .catch(function () {
-        if (token !== weatherFetchToken) return; // superseded — a newer cycle already resolved this one way or the other
-        // Transient network hiccups are common for a third-party feed —
-        // retry a few times with backoff before giving up and telling
-        // the user, rather than silently going dark on the first failure.
-        if (retryCount < 3) {
-          setTimeout(function () { fetchWeatherFrames(retryCount + 1, token); }, 1500 * (retryCount + 1));
-          return;
-        }
-        // Belt-and-suspenders: even with the token guard above, only show
-        // failure if there's genuinely no radar loaded — never let a
-        // failure message overwrite a working display.
-        if (weatherFrames.length) return;
-        var ts = document.getElementById("weatherTimestamp");
-        if (ts) ts.textContent = "Radar unavailable — try again later";
-      });
   }
 
 
@@ -2141,9 +1453,6 @@ try {
       });
     }
 
-    ensureWeatherLayer();
-    ensurePressureLayer();
-    ensureSnowLayer();
     ensureSnowTileLayers();
 
     // A Terrain/Satellite/Hybrid switch calls setStyle(), which wipes every
@@ -2163,7 +1472,7 @@ try {
   // idempotent (guards each addSource/addLayer on existence), so calling it
   // redundantly across multiple ticks is harmless. A setTimeout poll backs
   // this up in case "styledata" stops firing before the style is ready.
-  // Same reasoning as whenStyleReady above: don't gate on isStyleLoaded()
+  // Don't gate on isStyleLoaded()
   // (unreliable once large sources are in the style — see its comment),
   // try the real thing and retry only on its own thrown error.
   // addDataLayers() is itself idempotent (guards every addSource/addLayer
@@ -2704,11 +2013,6 @@ try {
       var actions = document.createElement("span");
       actions.className = "resort-actions";
       actions.innerHTML = accessPill(r.full);
-      var snowBadge = document.createElement("span");
-      snowBadge.className = "snow-badge"; snowBadge.hidden = true;
-      snowBadge.dataset.snowCoord = snowCoordKey(r.lat, r.lng);
-      snowBadge.dataset.snowLoc = loc;
-      actions.appendChild(snowBadge);
       var dirBtn = document.createElement("button");
       dirBtn.type = "button"; dirBtn.className = "directions-btn"; dirBtn.title = "Directions to " + r.n;
       dirBtn.innerHTML = directionsIcon;
@@ -2745,7 +2049,6 @@ try {
         showInfoPopup([r.lng, r.lat], {
           name: r.n, altName: r.alt, loc: loc, osmId: r.osmId, accessBadge: accessPill(r.full),
           stats: r.aggStats || AREA_STATS_BY_ID[r.osmId],
-          snow: snowEnabled ? snowByCoord[snowCoordKey(r.lat, r.lng)] : null,
           snowTile: snowTileReadout(r.lat, r.lng, loc),
           skiedKey: key, skiedData: { name: r.n, lat: r.lat, lng: r.lng, loc: loc }
         });
@@ -3185,7 +2488,6 @@ try {
     });
 
     refreshBlueDotsFilter();
-    updateSnowLayer();
   }
   searchInput.addEventListener("input", applyFilter);
 
@@ -3215,7 +2517,7 @@ try {
     try { localStorage.setItem(UNIT_KEY, unitMode); } catch (e) {}
     refreshUnitButtons();
     refreshSliderLabels();
-    refreshSnowVisuals();
+    renderSnowScale();
   });
 
   var minDropSlider = document.getElementById("minDropSlider");
@@ -3310,28 +2612,6 @@ try {
       altRow.style.fontStyle = "italic";
       altRow.textContent = "also " + opts.altName;
       popupNode.appendChild(altRow);
-    }
-
-    if (opts.snow && (opts.snow.new24h != null || opts.snow.days)) {
-      var snowRow = document.createElement("div");
-      snowRow.className = "popup-stat-row"; snowRow.style.marginTop = "8px";
-      snowRow.innerHTML = '<span class="lbl">❄ Snow</span><span>'
-        + (opts.snow.new24h != null ? "Last 24h " + fmtSnowCm(opts.snow.new24h, opts.loc) : "")
-        + (opts.snow.depthCm != null ? (opts.snow.new24h != null ? " · " : "") + "Base " + fmtSnowCm(opts.snow.depthCm, opts.loc) : "")
-        + "</span>";
-      popupNode.appendChild(snowRow);
-      if (opts.snow.days) {
-        var fcRow = document.createElement("div");
-        fcRow.className = "popup-stat-row"; fcRow.style.marginTop = "6px";
-        fcRow.innerHTML = '<span class="lbl">Forecast, next 7 days</span><span><b>' + (fmtSnowCm(opts.snow.total, opts.loc) || "0") + "</b></span>";
-        popupNode.appendChild(fcRow);
-        popupNode.appendChild(snowStripNode(opts.snow, opts.loc));
-        var fcLink = document.createElement("div");
-        fcLink.className = "popup-link-row";
-        fcLink.innerHTML = '<a href="https://www.google.com/search?q=' + encodeURIComponent("site:snow-forecast.com " + (opts.name || "") + " snow forecast")
-          + '" target="_blank" rel="noopener">Detailed forecast on snow-forecast.com &#8599;</a>';
-        popupNode.appendChild(fcLink);
-      }
     }
 
     if (opts.snowTile) {
@@ -3749,54 +3029,19 @@ try {
   document.getElementById("tabDays").addEventListener("click", openDays);
   renderDays();
 
-  var weatherBtn = document.getElementById("weatherBtn");
-  var weatherLegend = document.getElementById("weatherLegend");
-  weatherBtn.addEventListener("click", function () {
-    weatherEnabled = !weatherEnabled;
-    weatherBtn.classList.toggle("is-active", weatherEnabled);
-    weatherLegend.hidden = !weatherEnabled;
-    if (weatherEnabled) {
-      if (!weatherFetchStarted) {
-        document.getElementById("weatherTimestamp").textContent = "Loading radar…";
-        fetchWeatherFrames(); // also kicks off the first pressure-grid fetch once radar succeeds
-      } else if (weatherFrames.length) {
-        ensureWeatherLayer();
-        startWeatherAnimation();
-        ensurePressureLayer();
-      }
-    } else {
-      stopWeatherAnimation();
-      setWeatherLayersVisible(false);
-      if (map.getLayer("pressure-extrema-label")) map.setLayoutProperty("pressure-extrema-label", "visibility", "none");
-    }
-  });
-
   var snowBtn = document.getElementById("snowBtn");
   var snowLegend = document.getElementById("snowLegend");
+  if (!SNOW_TILES) snowBtn.style.display = "none";   // guest link: no snow-forecast feed at all
   snowBtn.addEventListener("click", function () {
     snowEnabled = !snowEnabled;
     snowBtn.classList.toggle("is-active", snowEnabled);
     snowLegend.hidden = !snowEnabled;
-    if (snowEnabled) {
-      if (snowTilesActive()) startSnowTiles();
-      else if (!snowFetchStarted) startSnow();
-    }
-    refreshSnowVisuals();
+    if (snowEnabled) startSnowTiles();
+    updateSnowLayer();
   });
-
-  // Radar/pressure/snow all skip their periodic refresh while this tab is
-  // backgrounded (see the setInterval guards above) — a tab left open in
-  // another window shouldn't quietly keep polling Open-Meteo every couple
-  // minutes all day and burn through the daily quota before anyone's even
-  // looking. Coming back to the tab immediately catches up whichever of
-  // these were already turned on, instead of waiting out the rest of
-  // their interval.
+  // Coming back to the tab re-checks for a newer model run.
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) return;
-    if (weatherFetchStarted) fetchWeatherFrames();
-    if (pressureRefreshTimer) fetchPressureGrid();
-    if (snowFetchStarted && Date.now() - snowLoadedAt > SNOW_FRESH_MS) fetchSnowData();
-    if (snowEnabled && snowTilesActive()) startSnowTiles();
+    if (!document.hidden && snowEnabled) startSnowTiles();
   });
 
   function addTripStop(stop) {
