@@ -395,6 +395,7 @@ try {
   }
   .snow-day-chip[aria-pressed="true"] { background: var(--chrome); border-color: var(--chrome); color: #fff; font-weight: 600; }
   .snow-scale-lbl { font-family: var(--font-mono); font-size: 10.5px; }
+  .snow-scale-wrap { display: flex; align-items: center; gap: 6px; }
   .snow-strip { display: flex; gap: 3px; margin-top: 8px; }
   .snow-strip .d { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; color: var(--text-muted); }
   .snow-strip .bar-wrap { height: 34px; width: 100%; display: flex; align-items: flex-end; }
@@ -645,15 +646,15 @@ try {
       <div class="weather-legend snow-legend" id="snowLegend" hidden>
         <span id="snowTimestamp">Loading snow data&hellip;</span>
         <div class="snow-days" id="snowDays" role="group" aria-label="Forecast day"></div>
-        <div class="weather-scale" title="Predicted new snow">
+        <span class="snow-scale-wrap"><div class="weather-scale" id="snowScale" title="Snowfall">
           <span class="weather-scale-swatch" style="background:#9ad0f5"></span>
           <span class="weather-scale-swatch" style="background:#4aa3e8"></span>
           <span class="weather-scale-swatch" style="background:#7b61ff"></span>
           <span class="weather-scale-swatch" style="background:#c13fd6"></span>
           <span class="weather-scale-swatch" style="background:#ff2d87"></span>
         </div>
-        <span class="snow-scale-lbl" id="snowScaleLbl"></span>
-        <span style="border-left:1px solid var(--border);padding-left:8px;color:var(--text-muted);">Predicted new snow per resort &middot; model estimate, not resort-reported</span>
+        <span class="snow-scale-lbl" id="snowScaleLbl"></span></span>
+        <span id="snowNote" style="border-left:1px solid var(--border);padding-left:8px;color:var(--text-muted);">Predicted new snow per resort &middot; model estimate, not resort-reported</span>
       </div>
       <div class="run-legend">
         <div class="row"><span class="region">Europe</span>
@@ -1570,24 +1571,183 @@ try {
       });
   }
 
-  // Day picker in the legend: 7-day total, then one chip per forecast day.
+  // ---------------------------------------------------------------------
+  // snow-forecast.com forecast map. Jeff's own view only (not the guest
+  // link): their public map tiles, drawn straight from their server into
+  // this map, so nothing of theirs is copied or stored here. Only the days
+  // their site shows to every visitor are offered — the longer-range days
+  // are members-only on their site and are deliberately not requested.
+  // The tiles come with their own colours and ranges (GFS model, NOAA, with
+  // a terrain correction on their side).
+  // ---------------------------------------------------------------------
+  var SNOW_TILES = !SKIMAP_GUEST;
+  var SNOW_TILES_BASE = "https://api2.weather-forecast.com/v1/precipitation-tiles";
+  var snowTilesFailed = false;
+  var snowTileMeta = null, snowTileMetaAt = 0, snowTileWindows = [], snowTileIdx = 0;
+  var SNOW_BANDS = {
+    short: { mins: [0.5, 5, 10, 15, 25, 40], colors: ["#24f04d", "#ff9600", "#64ffc8", "#ff64ff", "#ffff00", "#ff0000"] },
+    sum: { mins: [1, 10, 25, 50, 100, 150], colors: ["#24f04d", "#ff9600", "#64ffc8", "#ff64ff", "#ffff00", "#ff0000"] }
+  };
+  function snowTilesActive() { return SNOW_TILES && !snowTilesFailed; }
+  function snowIsoZ(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
+  function snowCeil3h(ms) { return Math.ceil(ms / 10800000) * 10800000; }
+  function buildSnowWindows(meta) {
+    var run = Date.parse(meta.run), dataEnd = Date.parse(meta.data_end);
+    var freeUntil = run + 144 * 3600000;   // a day starting after this is members-only on their site
+    var out = [{ label: "3-day total", from: run, to: run + 72 * 3600000, palette: "sum" }];
+    var r = new Date(run);
+    for (var i = 0; i < 16; i++) {
+      var startLocal = new Date(r.getFullYear(), r.getMonth(), r.getDate() + i).getTime();
+      var endLocal = new Date(r.getFullYear(), r.getMonth(), r.getDate() + i + 1).getTime();
+      var from = Math.max(run, snowCeil3h(startLocal)), to = snowCeil3h(endLocal);
+      if (from >= freeUntil || to > dataEnd) break;
+      if (to <= from) continue;
+      out.push({
+        label: new Date(startLocal).toLocaleDateString([], { weekday: "short" }) + " " + new Date(startLocal).getDate(),
+        from: from, to: to, palette: "short"
+      });
+    }
+    return out;
+  }
+  function snowTileUrl(w) {
+    return SNOW_TILES_BASE + "/{z}/{x}/{y}.pbf?run=" + encodeURIComponent(snowTileMeta.run)
+      + "&forecast_time=" + encodeURIComponent(snowIsoZ(w.to))
+      + "&accumulation=PT" + Math.round((w.to - w.from) / 3600000) + "H&layers=rain_snow&palette=" + w.palette + "&step_hours=3";
+  }
+  function snowStatus(text) {
+    var ts = document.getElementById("snowTimestamp");
+    if (ts) ts.textContent = text;
+  }
+  function ensureSnowTileLayers() {
+    if (!snowTilesActive() || !snowTileMeta || !snowTileWindows.length) return;
+    var w = snowTileWindows[snowTileIdx] || snowTileWindows[0];
+    if (!map.getSource("snowfc-t")) {
+      map.addSource("snowfc-t", {
+        type: "vector", tiles: [snowTileUrl(w)], minzoom: 1, maxzoom: 12,
+        attribution: "Snowfall forecast &copy; snow-forecast.com &middot; GFS (NOAA)"
+      });
+    }
+    var vis = snowEnabled ? "visible" : "none";
+    var op = ["interpolate", ["linear"], ["zoom"], 5, 0.75, 12, 0.4];
+    var before = map.getLayer("all-areas-dot") ? "all-areas-dot" : undefined;
+    if (!map.getLayer("snowfc-t-rain")) {
+      map.addLayer({
+        id: "snowfc-t-rain", type: "fill", source: "snowfc-t", "source-layer": "rain", layout: { visibility: vis },
+        paint: { "fill-color": ["get", "color"], "fill-opacity": op }
+      }, before);
+    }
+    if (!map.getLayer("snowfc-t-snow")) {
+      map.addLayer({
+        id: "snowfc-t-snow", type: "fill", source: "snowfc-t", "source-layer": "snow", layout: { visibility: vis },
+        paint: { "fill-color": ["match", ["get", "color"], "#00ff00", "#24f04d", ["get", "color"]], "fill-opacity": op }
+      }, before);
+    }
+  }
+  function applySnowTileWindow() {
+    var w = snowTileWindows[snowTileIdx];
+    if (!w) return;
+    var src = map.getSource("snowfc-t");
+    if (src && src.setTiles) src.setTiles([snowTileUrl(w)]);
+    else ensureSnowTileLayers();
+    renderSnowScale();
+  }
+  function startSnowTiles() {
+    if (snowTileMeta && Date.now() - snowTileMetaAt < 20 * 60000) { ensureSnowTileLayers(); return; }
+    if (!snowTileMeta) snowStatus("Loading snow-forecast map…");
+    fetch(SNOW_TILES_BASE + "/meta.json").then(function (r) { return r.json(); })
+      .then(function (meta) {
+        if (!meta || !meta.run || !meta.data_end) throw new Error("unexpected response");
+        var runChanged = !snowTileMeta || snowTileMeta.run !== meta.run;
+        snowTileMeta = meta; snowTileMetaAt = Date.now();
+        if (runChanged) {
+          snowTileWindows = buildSnowWindows(meta);
+          if (snowTileIdx >= snowTileWindows.length) snowTileIdx = 0;
+        }
+        renderSnowChips();
+        ensureSnowTileLayers();
+        if (runChanged) applySnowTileWindow();
+        snowStatus("Model run " + new Date(meta.run).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }));
+        updateSnowLayer();
+      })
+      .catch(function () {
+        if (snowTileMeta) return;   // keep what is already on screen
+        // Their map is unreachable: fall back to the per-resort forecast.
+        snowTilesFailed = true;
+        renderSnowChips();
+        renderSnowScale();
+        if (!snowFetchStarted) startSnow();
+        refreshSnowVisuals();
+      });
+  }
+  function fmtSnowRange(p, loc) {
+    var imp = snowUseImperial(loc);
+    function cv(v) { return imp ? Math.round(v / 2.54 * 10) / 10 : v; }
+    var unit = imp ? '"' : " cm";
+    var mn = Number(p.min), mx = p.max == null || p.max === "" ? null : Number(p.max);
+    return mx == null ? cv(mn) + "+" + unit : cv(mn) + "–" + cv(mx) + unit;
+  }
+  // What the map says at one resort, for the day chosen in the legend.
+  function snowTileReadout(lat, lng, loc) {
+    if (!snowEnabled || !snowTilesActive() || !map.getLayer("snowfc-t-snow") || !map.getLayer("snowfc-t-rain")) return null;
+    var w = snowTileWindows[snowTileIdx];
+    if (!w) return null;
+    var feats = map.queryRenderedFeatures(map.project([lng, lat]), { layers: ["snowfc-t-snow", "snowfc-t-rain"] });
+    var snow = null, rain = null;
+    feats.forEach(function (f) {
+      if (f.layer.id === "snowfc-t-snow" && !snow) snow = f;
+      if (f.layer.id === "snowfc-t-rain" && !rain) rain = f;
+    });
+    var text = null;
+    if (snow) text = fmtSnowRange(snow.properties, loc);
+    else if (rain) text = "rain, " + rain.properties.min + (rain.properties.max ? "–" + rain.properties.max : "+") + " mm";
+    else if (map.isSourceLoaded("snowfc-t")) { var lowCm = w.palette === "sum" ? 1 : 0.5; text = "under " + (snowUseImperial(loc) ? Math.round(lowCm / 2.54 * 10) / 10 + '"' : lowCm + " cm"); }
+    return text ? { label: w.label, text: text } : null;
+  }
+  function renderSnowScale() {
+    var el = document.getElementById("snowScale"), lbl = document.getElementById("snowScaleLbl"), note = document.getElementById("snowNote");
+    if (!el) return;
+    var tile = snowTilesActive() && snowTileWindows.length;
+    var cols, mins;
+    if (tile) {
+      var w = snowTileWindows[snowTileIdx] || snowTileWindows[0];
+      var set = SNOW_BANDS[w.palette] || SNOW_BANDS.short;
+      cols = set.colors; mins = set.mins;
+    } else {
+      cols = SNOW_COLORS; mins = [1, 5, 15, 30, 50];
+    }
+    el.innerHTML = cols.map(function (c) { return '<span class="weather-scale-swatch" style="background:' + c + '"></span>'; }).join("");
+    var imp = unitMode === "ft";
+    var txt = mins.map(function (m) { return imp ? Math.round(m / 2.54 * 10) / 10 : m; }).join(" · ");
+    if (lbl) lbl.textContent = txt + "+" + (imp ? '"' : " cm");
+    if (note) note.textContent = tile
+      ? "Daily snowfall forecast, snow-forecast.com map (NOAA GFS) · purple = rain"
+      : "Predicted new snow per resort · model estimate, not resort-reported";
+  }
+
+  // Day picker in the legend: totals/days from the forecast map, or (guest
+  // link / fallback) 7-day total then one chip per forecast day.
   function renderSnowChips() {
     var wrap = document.getElementById("snowDays");
     if (!wrap) return;
     wrap.innerHTML = "";
+    var tile = snowTilesActive();
     function chip(idx, label) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "snow-day-chip"; b.textContent = label;
-      b.setAttribute("aria-pressed", String(idx === snowDayIdx));
+      b.type = "button"; b.className = "snow-day-chip"; b.textContent = label; b.dataset.idx = String(idx);
+      b.setAttribute("aria-pressed", String(idx === (tile ? snowTileIdx : snowDayIdx)));
       b.addEventListener("click", function () {
-        snowDayIdx = idx;
-        wrap.querySelectorAll(".snow-day-chip").forEach(function (el, n) { el.setAttribute("aria-pressed", String(n - 1 === snowDayIdx)); });
-        refreshSnowVisuals();
+        if (tile) { snowTileIdx = idx; applySnowTileWindow(); } else { snowDayIdx = idx; }
+        wrap.querySelectorAll(".snow-day-chip").forEach(function (el) { el.setAttribute("aria-pressed", String(Number(el.dataset.idx) === idx)); });
+        if (!tile) refreshSnowVisuals();
       });
       wrap.appendChild(b);
     }
-    chip(-1, "7-day total");
-    for (var i = 0; i < snowDates.length; i++) chip(i, snowDayLabel(i));
+    if (tile) {
+      snowTileWindows.forEach(function (w, i) { chip(i, w.label); });
+    } else {
+      chip(-1, "7-day total");
+      for (var i = 0; i < snowDates.length; i++) chip(i, snowDayLabel(i));
+    }
   }
 
   // The forecast layer: one halo + number per visible pass resort, for the
@@ -1595,7 +1755,7 @@ try {
   // toggles and stat filters hide a resort's snow number along with its pin.
   function snowFcGeoJSON() {
     var feats = [], seen = {};
-    if (snowEnabled) {
+    if (snowEnabled && !(snowTilesActive() && snowTileWindows.length)) {
       (allEntries || []).forEach(function (e) {
         var r = e.resort;
         if (!activePasses[e.pass.key] || !passesStatFilters(r.osmId)) return;
@@ -1612,7 +1772,7 @@ try {
   function updateSnowLayer() {
     var src = map.getSource("snowfc");
     if (src) src.setData(snowFcGeoJSON());
-    ["snowfc-halo", "snowfc-label"].forEach(function (id) {
+    ["snowfc-halo", "snowfc-label", "snowfc-t-rain", "snowfc-t-snow"].forEach(function (id) {
       if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", snowEnabled ? "visible" : "none");
     });
   }
@@ -1676,8 +1836,7 @@ try {
         + (s.new24h != null ? " · Last 24h: " + fmtSnowCm(s.new24h, loc) : "")
         + (s.depthCm != null ? " · Base depth: " + fmtSnowCm(s.depthCm, loc) : "");
     });
-    var lbl = document.getElementById("snowScaleLbl");
-    if (lbl) lbl.textContent = unitMode === "ft" ? '0.4 · 2 · 6 · 12 · 20"+' : "1 · 5 · 15 · 30 · 50+ cm";
+    renderSnowScale();
     updateSnowLayer();
   }
 
@@ -1985,6 +2144,7 @@ try {
     ensureWeatherLayer();
     ensurePressureLayer();
     ensureSnowLayer();
+    ensureSnowTileLayers();
 
     // A Terrain/Satellite/Hybrid switch calls setStyle(), which wipes every
     // custom source — addDataLayers() re-adds "all-areas" from the full,
@@ -2586,6 +2746,7 @@ try {
           name: r.n, altName: r.alt, loc: loc, osmId: r.osmId, accessBadge: accessPill(r.full),
           stats: r.aggStats || AREA_STATS_BY_ID[r.osmId],
           snow: snowEnabled ? snowByCoord[snowCoordKey(r.lat, r.lng)] : null,
+          snowTile: snowTileReadout(r.lat, r.lng, loc),
           skiedKey: key, skiedData: { name: r.n, lat: r.lat, lng: r.lng, loc: loc }
         });
       });
@@ -3173,6 +3334,18 @@ try {
       }
     }
 
+    if (opts.snowTile) {
+      var stRow = document.createElement("div");
+      stRow.className = "popup-stat-row"; stRow.style.marginTop = "8px";
+      stRow.innerHTML = '<span class="lbl">❄ Forecast · ' + opts.snowTile.label + "</span><span><b>" + opts.snowTile.text + "</b></span>";
+      popupNode.appendChild(stRow);
+      var stLink = document.createElement("div");
+      stLink.className = "popup-link-row";
+      stLink.innerHTML = '<a href="https://www.google.com/search?q=' + encodeURIComponent("site:snow-forecast.com " + (opts.name || "") + " snow forecast")
+        + '" target="_blank" rel="noopener">Detailed forecast on snow-forecast.com &#8599;</a>';
+      popupNode.appendChild(stLink);
+    }
+
     var stats = opts.stats;
     if (stats && (stats.loc || stats.vert || stats.runsKm || stats.lifts || stats.web)) {
       var statsWrap = document.createElement("div");
@@ -3604,7 +3777,10 @@ try {
     snowEnabled = !snowEnabled;
     snowBtn.classList.toggle("is-active", snowEnabled);
     snowLegend.hidden = !snowEnabled;
-    if (snowEnabled && !snowFetchStarted) startSnow();
+    if (snowEnabled) {
+      if (snowTilesActive()) startSnowTiles();
+      else if (!snowFetchStarted) startSnow();
+    }
     refreshSnowVisuals();
   });
 
@@ -3620,6 +3796,7 @@ try {
     if (weatherFetchStarted) fetchWeatherFrames();
     if (pressureRefreshTimer) fetchPressureGrid();
     if (snowFetchStarted && Date.now() - snowLoadedAt > SNOW_FRESH_MS) fetchSnowData();
+    if (snowEnabled && snowTilesActive()) startSnowTiles();
   });
 
   function addTripStop(stop) {
