@@ -1085,12 +1085,20 @@ try {
   }
   function snowImgUrl(i) { return SNOW_DIR + "w" + (i < 10 ? "0" : "") + i + ".png?run=" + encodeURIComponent(snowMeta.run); }
   function snowCoords() { var b = snowMeta.bounds; return [[b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]]; }
+  // Each window is one local day counted from the model run's own date (window 1 = the run's day). The labels are
+  // dated from that, so a run that is a day or two old still reads right: days already over are flagged
+  // `past` and left out of the picker, and today's chip says "Today".
   function buildSnowWindows(meta) {
-    var run = new Date(meta.run);
+    var run = new Date(meta.run), now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     return meta.windows.map(function (w, i) {
-      if (i === 0) return { label: "3-day total", palette: w.palette, date: run };
+      if (i === 0) return { label: "3-day total", palette: w.palette, date: run, past: false };
       var d = new Date(run.getFullYear(), run.getMonth(), run.getDate() + i - 1);
-      return { label: d.toLocaleDateString([], { weekday: "short" }) + " " + d.getDate(), palette: w.palette, date: d };
+      var t = d.getTime();
+      return {
+        label: t === today ? "Today" : d.toLocaleDateString([], { weekday: "short" }) + " " + d.getDate(),
+        palette: w.palette, date: d, past: t < today
+      };
     });
   }
   function ensureSnowLayer() {
@@ -1143,15 +1151,14 @@ try {
         if (!meta || !meta.run || !meta.windows || !meta.windows.length) throw new Error("unexpected file");
         var changed = !snowMeta || snowMeta.run !== meta.run;
         snowMeta = meta; snowMetaAt = Date.now();
-        if (changed) {
-          snowWindows = buildSnowWindows(meta);
-          if (snowIdx >= snowWindows.length) snowIdx = 0;
-        }
+        snowWindows = buildSnowWindows(meta);          // re-dated on every check, so the day labels follow the clock
+        var moved = false;
+        if (snowIdx >= snowWindows.length || snowWindows[snowIdx].past) { snowIdx = 0; moved = true; }
         renderSnowChips();
         ensureSnowLayer();
-        if (changed) applySnowWindow();
+        if (changed || moved) applySnowWindow();
         var runDate = new Date(meta.run), age = Math.round((Date.now() - runDate.getTime()) / 3600000);
-        snowStatus("NOAA GFS run " + runDate.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + (age >= 18 ? " (" + age + " h old)" : ""));
+        snowStatus("NOAA GFS run " + runDate.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + (age >= 14 ? " (" + age + " h old)" : ""));
         updateSnowLayer();
       })
       .catch(function () {
@@ -1231,6 +1238,7 @@ try {
     if (!wrap) return;
     wrap.innerHTML = "";
     snowWindows.forEach(function (w, idx) {
+      if (w.past) return;
       var b = document.createElement("button");
       b.type = "button"; b.className = "snow-day-chip"; b.textContent = w.label; b.dataset.idx = String(idx);
       b.setAttribute("aria-pressed", String(idx === snowIdx));
@@ -3069,6 +3077,7 @@ try {
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && snowEnabled) startSnow();
   });
+  setInterval(function () { if (!document.hidden && snowEnabled) startSnow(); }, 20 * 60000);
 
   function addTripStop(stop) {
     tripStops.push(stop);
