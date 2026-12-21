@@ -534,7 +534,6 @@ try {
       </div>
       <div class="toolbar-actions">
         <div class="style-toggle">
-          <button class="style-btn" id="terrainBtn" type="button">Terrain</button>
           <button class="style-btn is-active" id="satelliteBtn" type="button">Satellite</button>
           <button class="style-btn" id="hybridBtn" type="button">Hybrid</button>
           <button class="style-btn" id="topoBtn" type="button">Topo</button>
@@ -921,7 +920,7 @@ try {
   // ---------------------------------------------------------------------
   // Map setup
   // ---------------------------------------------------------------------
-  // Terrain/Satellite deliberately do NOT load anything from
+  // Satellite and the other basemaps deliberately do NOT load anything from
   // tiles.openskimap.org (tried that twice — once hand-copying their
   // run/lift layers, once loading their complete style wholesale — both
   // routes go through their live interactive tile service, which turned
@@ -934,7 +933,6 @@ try {
   // LIFTS_GEOJSON below) — the same underlying OpenStreetMap data, zero
   // live-request exposure, explicitly published by OpenSkiMap for bulk
   // reuse rather than paced interactive browsing.
-  var TERRAIN_STYLE = "https://tiles.openfreemap.org/styles/liberty";
   var GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
   var SATELLITE_STYLE = {
     version: 8,
@@ -1000,7 +998,7 @@ try {
   // same spots (Chamonix town, Vail valley): OSM names every street, marks
   // parking, bus stops, rail, shops and campsites, and keeps the area quiet
   // enough that the ski runs stand out. OpenFreeMap Bright/Liberty looked
-  // too much like the Terrain button, VersaTiles was too sparse, and CARTO's
+  // too much like the (since removed) Terrain basemap, VersaTiles was too sparse, and CARTO's
   // tiles now demand an API key. OSM's tile policy allows light use like
   // this with visible attribution; if it ever blocks us, swap the tile URL.
   var STREETS_STYLE = {
@@ -1017,7 +1015,7 @@ try {
     },
     layers: [{ id: "osmStreets", type: "raster", source: "osmStreets" }]
   };
-  var STYLES = { terrain: TERRAIN_STYLE, satellite: SATELLITE_STYLE, hybrid: HYBRID_STYLE, topo: TOPO_STYLE, streets: STREETS_STYLE };
+  var STYLES = { satellite: SATELLITE_STYLE, hybrid: HYBRID_STYLE, topo: TOPO_STYLE, streets: STREETS_STYLE };
 
   var mapEl = document.createElement("div");
   mapEl.id = "map";
@@ -1058,7 +1056,7 @@ try {
     return { type: "FeatureCollection", features: features };
   }
 
-  // Persists across Terrain/Satellite/Hybrid switches — each switch fully
+  // Persists across basemap switches — each switch fully
   // rebuilds the layer, so the button's on/off state has to be re-applied
   // at creation time rather than just toggled once.
   var blueDotsVisible = true;
@@ -1499,7 +1497,7 @@ try {
 
     ensureSnowLayer();
 
-    // A Terrain/Satellite/Hybrid switch calls setStyle(), which wipes every
+    // A basemap switch calls setStyle(), which wipes every
     // custom source — addDataLayers() re-adds "all-areas" from the full,
     // unfiltered ALL_AREAS_GEOJSON above, so if stat filters were active,
     // re-apply them now rather than letting the blue dots reset to "all".
@@ -1534,30 +1532,17 @@ try {
   map.on("load", function () { tryAddDataLayers(); });
   map.on("styledata", function () { tryAddDataLayers(); });
 
-  var terrainBtn = document.getElementById("terrainBtn");
   var satelliteBtn = document.getElementById("satelliteBtn");
   var hybridBtn = document.getElementById("hybridBtn");
   var topoBtn = document.getElementById("topoBtn");
   var streetsBtn = document.getElementById("streetsBtn");
-  var styleBtns = { terrain: terrainBtn, satellite: satelliteBtn, hybrid: hybridBtn, topo: topoBtn, streets: streetsBtn };
-  // Terrain is the only style loaded by URL. Handing that URL to setStyle()
-  // loads it asynchronously, and it can land after a later basemap click and
-  // overwrite it. Fetch the JSON ourselves so every setStyle() is synchronous.
+  var styleBtns = { satellite: satelliteBtn, hybrid: hybridBtn, topo: topoBtn, streets: streetsBtn };
   var wantedStyle = "satellite";
-  var terrainStyleJson = null;
   function setActiveStyle(key) {
     wantedStyle = key;
     Object.keys(styleBtns).forEach(function (k) { styleBtns[k].classList.toggle("is-active", k === key); });
-    if (key !== "terrain") { map.setStyle(STYLES[key]); return; }
-    if (terrainStyleJson) { map.setStyle(terrainStyleJson); return; }
-    fetch(TERRAIN_STYLE).then(function (r) { return r.json(); }).then(function (json) {
-      terrainStyleJson = json;
-      if (wantedStyle === "terrain") map.setStyle(json);
-    }).catch(function () {
-      if (wantedStyle === "terrain") map.setStyle(TERRAIN_STYLE);
-    });
+    map.setStyle(STYLES[key]);
   }
-  terrainBtn.addEventListener("click", function () { setActiveStyle("terrain"); });
   satelliteBtn.addEventListener("click", function () { setActiveStyle("satellite"); });
   hybridBtn.addEventListener("click", function () { setActiveStyle("hybrid"); });
   topoBtn.addEventListener("click", function () { setActiveStyle("topo"); });
