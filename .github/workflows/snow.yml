@@ -1,0 +1,73 @@
+name: Refresh snow forecast
+
+# Keeps the map's snow overlay on NOAA's newest GFS run without anyone touching it.
+# NOAA posts a run every 6 h (00/06/12/18 UTC) and finishes uploading it about 4.5 h later,
+# so each cycle is tried twice: the script does nothing when the run on the site is already current.
+on:
+  schedule:
+    - cron: "20 5,6,11,12,17,18,23,0 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if the newest run is already published"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: snow-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install
+        run: pip install -r tools/requirements.txt
+
+      - name: Build overlay images from the newest GFS run
+        env:
+          GFS_SNOW_FORCE: ${{ inputs.force && '1' || '' }}
+        run: python -W ignore tools/gfs_snow.py snow
+
+      - name: Publish
+        id: publish
+        run: |
+          git config user.name "snow-forecast-bot"
+          git config user.email "snow-forecast-bot@users.noreply.github.com"
+          git add snow
+          if git diff --cached --quiet; then
+            echo "Snow forecast already up to date."
+            exit 0
+          fi
+          RUN=$(python -c "import json; print(json.load(open('snow/meta.json'))['run'])")
+          MSG="Snow forecast: GFS run $RUN"
+          # Data-only commits replace the previous data commit instead of piling up (about 1 MB each, 4 a day).
+          if git log -1 --format=%s | grep -q '^Snow forecast: GFS run'; then
+            git commit --amend --reset-author -q -m "$MSG"
+            git push --force-with-lease origin HEAD:main
+          else
+            git commit -q -m "$MSG"
+            git push origin HEAD:main
+          fi
+          echo "Published $RUN"
+          echo "published=1" >> "$GITHUB_OUTPUT"
+
+      - name: Ask Pages to rebuild
+        if: steps.publish.outputs.published == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent
