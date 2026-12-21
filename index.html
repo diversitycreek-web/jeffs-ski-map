@@ -602,7 +602,7 @@ try {
         <span class="legend-item"><span class="legend-swatch full"></span>Full / unlimited access</span>
         <span class="legend-item"><span class="legend-swatch limited"></span>Limited / day-capped</span>
       </div>
-      <div>Resort data: epicorikon.com (Epic &amp; Ikon), magicpass.ch (Magic). Trails, lifts &amp; basemap: OpenStreetMap contributors via OpenSkiMap.org &amp; OpenFreeMap. Satellite: Esri. Directions: OSRM &amp; Nominatim.</div>
+      <div>Resort data: epicorikon.com (Epic &amp; Ikon), magicpass.ch (Magic). Trails, lifts &amp; basemap: OpenStreetMap contributors via OpenSkiMap.org &amp; OpenFreeMap. Streets: &copy; MapTiler. Satellite: Esri. Directions: OSRM &amp; Nominatim.</div>
     </div>
   </aside>
 
@@ -1015,6 +1015,13 @@ try {
     },
     layers: [{ id: "osmStreets", type: "raster", source: "osmStreets" }]
   };
+  // The Streets button actually shows MapTiler Streets (crisp vector, street names, shields, POIs);
+  // the OSM style above is the fallback if MapTiler cannot be reached or the free quota runs out.
+  // The key is a free-plan browser key locked to this site's address (and localhost) in the
+  // MapTiler account, so it is safe to sit in the page; anyone else's page gets a 403.
+  var MAPTILER_KEY = "ZifF5yqmQqTihL0xpPgT";
+  var MAPTILER_STREETS_URL = "https://api.maptiler.com/maps/streets-v4/style.json?key=" + MAPTILER_KEY;
+  var streetsMtJson = null, streetsMtFailed = false;
   var STYLES = { satellite: SATELLITE_STYLE, hybrid: HYBRID_STYLE, topo: TOPO_STYLE, streets: STREETS_STYLE };
 
   var mapEl = document.createElement("div");
@@ -1538,11 +1545,46 @@ try {
   var streetsBtn = document.getElementById("streetsBtn");
   var styleBtns = { satellite: satelliteBtn, hybrid: hybridBtn, topo: topoBtn, streets: streetsBtn };
   var wantedStyle = "satellite";
+  // The free MapTiler plan asks for its logo on the map: a small corner link shown only while
+  // MapTiler Streets is on screen.
+  var mtLogoEl = document.createElement("a");
+  mtLogoEl.href = "https://www.maptiler.com/"; mtLogoEl.target = "_blank"; mtLogoEl.rel = "noopener";
+  mtLogoEl.className = "maplibregl-ctrl"; mtLogoEl.style.display = "none"; mtLogoEl.style.margin = "0 10px 4px 0";
+  mtLogoEl.innerHTML = '<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" style="height:20px;display:block">';
+  map.addControl({ onAdd: function () { return mtLogoEl; }, onRemove: function () { mtLogoEl.remove(); } }, "bottom-right");
+  function applyStyle(style, isMapTiler) {
+    map.setStyle(style);
+    mtLogoEl.style.display = isMapTiler ? "block" : "none";
+  }
   function setActiveStyle(key) {
     wantedStyle = key;
     Object.keys(styleBtns).forEach(function (k) { styleBtns[k].classList.toggle("is-active", k === key); });
-    map.setStyle(STYLES[key]);
+    if (key === "streets" && !streetsMtFailed) {
+      if (streetsMtJson) { applyStyle(streetsMtJson, true); return; }
+      // Fetch the style ourselves so a late answer cannot overwrite a basemap picked meanwhile.
+      fetch(MAPTILER_STREETS_URL).then(function (r) {
+        if (!r.ok) throw new Error("maptiler " + r.status);
+        return r.json();
+      }).then(function (json) {
+        streetsMtJson = json;
+        if (wantedStyle === "streets") applyStyle(json, true);
+      }).catch(function () {
+        streetsMtFailed = true;
+        if (wantedStyle === "streets") applyStyle(STREETS_STYLE, false);
+      });
+      return;
+    }
+    applyStyle(STYLES[key], false);
   }
+  // Quota used up or key refused part-way through: fall back to the OSM street map.
+  map.on("error", function (e) {
+    var er = e && e.error;
+    if (wantedStyle === "streets" && streetsMtJson && !streetsMtFailed && er &&
+        (er.status === 401 || er.status === 403 || er.status === 429) && /maptiler/.test(e.sourceId || "")) {
+      streetsMtFailed = true;
+      applyStyle(STREETS_STYLE, false);
+    }
+  });
   satelliteBtn.addEventListener("click", function () { setActiveStyle("satellite"); });
   hybridBtn.addEventListener("click", function () { setActiveStyle("hybrid"); });
   topoBtn.addEventListener("click", function () { setActiveStyle("topo"); });
