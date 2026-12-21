@@ -995,21 +995,27 @@ try {
     },
     layers: [{ id: "opentopo", type: "raster", source: "opentopo" }]
   };
-  // Streets — Esri ArcGIS Online free/keyless raster, same provider already
-  // used for Satellite/Hybrid, just a different public MapServer endpoint:
-  // Esri's own more detailed/polished street cartography.
+  // Streets — OpenStreetMap's own standard map (tile.openstreetmap.org), free
+  // and keyless. Replaced Esri's World_Street_Map after a side-by-side at the
+  // same spots (Chamonix town, Vail valley): OSM names every street, marks
+  // parking, bus stops, rail, shops and campsites, and keeps the area quiet
+  // enough that the ski runs stand out. OpenFreeMap Bright/Liberty looked
+  // too much like the Terrain button, VersaTiles was too sparse, and CARTO's
+  // tiles now demand an API key. OSM's tile policy allows light use like
+  // this with visible attribution; if it ever blocks us, swap the tile URL.
   var STREETS_STYLE = {
     version: 8,
     glyphs: GLYPHS,
     sources: {
-      esriStreets: {
+      osmStreets: {
         type: "raster",
-        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"],
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
-        attribution: "Esri, HERE, Garmin, FAO, NOAA, USGS"
+        maxzoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
       }
     },
-    layers: [{ id: "esriStreets", type: "raster", source: "esriStreets" }]
+    layers: [{ id: "osmStreets", type: "raster", source: "osmStreets" }]
   };
   var STYLES = { terrain: TERRAIN_STYLE, satellite: SATELLITE_STYLE, hybrid: HYBRID_STYLE, topo: TOPO_STYLE, streets: STREETS_STYLE };
 
