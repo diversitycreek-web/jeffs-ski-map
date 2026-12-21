@@ -1111,7 +1111,7 @@ try {
       map.addLayer({
         id: "snowfc-img", type: "raster", source: "snowfc-img",
         layout: { visibility: snowEnabled ? "visible" : "none" },
-        paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.75, 12, 0.4], "raster-resampling": "linear", "raster-fade-duration": 0 }
+        paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.6, 12, 0.32], "raster-resampling": "linear", "raster-fade-duration": 0 }
       }, map.getLayer("all-areas-dot") ? "all-areas-dot" : undefined);
     }
   }
