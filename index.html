@@ -602,7 +602,7 @@ try {
         <span class="legend-item"><span class="legend-swatch full"></span>Full / unlimited access</span>
         <span class="legend-item"><span class="legend-swatch limited"></span>Limited / day-capped</span>
       </div>
-      <div>Resort data: epicorikon.com (Epic &amp; Ikon), magicpass.ch (Magic). Trails, lifts &amp; basemap: OpenStreetMap contributors via OpenSkiMap.org &amp; OpenFreeMap. Streets: &copy; MapTiler. Satellite: Esri. Directions: OSRM &amp; Nominatim.</div>
+      <div>Resort data: epicorikon.com (Epic &amp; Ikon), magicpass.ch (Magic). Trails, lifts &amp; basemap: OpenStreetMap contributors via OpenSkiMap.org &amp; OpenFreeMap. Streets: Google Maps (backup: &copy; MapTiler). Satellite: Esri. Directions: OSRM &amp; Nominatim.</div>
     </div>
   </aside>
 
@@ -1022,6 +1022,45 @@ try {
   var MAPTILER_KEY = "ZifF5yqmQqTihL0xpPgT";
   var MAPTILER_STREETS_URL = "https://api.maptiler.com/maps/streets-v4/style.json?key=" + MAPTILER_KEY;
   var streetsMtJson = null, streetsMtFailed = false;
+  // Streets is Google Maps first (official Map Tiles API, drawn on our own map). The key belongs to a
+  // Google Cloud project used only for this, is restricted to the Map Tiles API and to this site's
+  // address (and localhost), and the project has a hard cap of 3,000 tile requests a day, so it
+  // cannot run up a bill. If Google refuses (cap reached, key problem) we fall back to MapTiler, then OSM.
+  var GOOGLE_KEY = "AIzaSyDfv7DAlWGJHlHUfn6Q1u1itEUvDKvIj7o";
+  var googleSession = null, googleSessionP = null, googleFailed = false;
+  function getGoogleStyle() {
+    var now = Math.floor(Date.now() / 1000);
+    if (googleSession && googleSession.expiry - now > 3600) return Promise.resolve(googleSession.style);
+    if (googleSessionP) return googleSessionP;
+    var hiDpi = (window.devicePixelRatio || 1) >= 1.5;
+    var body = { mapType: "roadmap", language: "en-US", region: "US" };
+    if (hiDpi) { body.scale = "scaleFactor2x"; body.highDpi = true; }
+    googleSessionP = fetch("https://tile.googleapis.com/v1/createSession?key=" + GOOGLE_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("google " + r.status);
+      return r.json();
+    }).then(function (j) {
+      var st = {
+        version: 8,
+        glyphs: GLYPHS,
+        sources: {
+          googleStreets: {
+            type: "raster",
+            tiles: ["https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=" + j.session + "&key=" + GOOGLE_KEY],
+            tileSize: 256,
+            maxzoom: 22,
+            attribution: "Map data &copy;" + new Date().getFullYear() + " Google"
+          }
+        },
+        layers: [{ id: "googleStreets", type: "raster", source: "googleStreets" }]
+      };
+      googleSession = { style: st, expiry: parseInt(j.expiry, 10) };
+      googleSessionP = null;
+      return st;
+    }, function (err) { googleSessionP = null; throw err; });
+    return googleSessionP;
+  }
   // MapTiler draws minor roads, service roads, tracks and paths as thin pale hairlines. Make them
   // easier to read: wider lines, a darker edge, and show them one zoom level earlier. Widths are
   // zoom expressions, so scale each stop's output (a zoom expression cannot sit inside a "*").
@@ -1585,37 +1624,59 @@ try {
   mtLogoEl.className = "maplibregl-ctrl"; mtLogoEl.style.display = "none"; mtLogoEl.style.margin = "0 10px 4px 0";
   mtLogoEl.innerHTML = '<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" style="height:20px;display:block">';
   map.addControl({ onAdd: function () { return mtLogoEl; }, onRemove: function () { mtLogoEl.remove(); } }, "bottom-right");
-  function applyStyle(style, isMapTiler) {
+  // Google asks for its name on the map whenever its tiles are shown; keep it clear of other logos.
+  var gLogoEl = document.createElement("a");
+  gLogoEl.href = "https://www.google.com/maps"; gLogoEl.target = "_blank"; gLogoEl.rel = "noopener";
+  gLogoEl.className = "maplibregl-ctrl"; gLogoEl.style.display = "none"; gLogoEl.style.margin = "0 10px 4px 0";
+  gLogoEl.setAttribute("aria-label", "Google Maps");
+  gLogoEl.style.cssText += ";font:500 15px/1 Roboto,Arial,sans-serif;letter-spacing:.2px;color:#fff;text-decoration:none;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;padding:2px 0";
+  gLogoEl.textContent = "Google Maps";
+  map.addControl({ onAdd: function () { return gLogoEl; }, onRemove: function () { gLogoEl.remove(); } }, "bottom-right");
+  function applyStyle(style, provider) {
     map.setStyle(style);
-    mtLogoEl.style.display = isMapTiler ? "block" : "none";
+    mtLogoEl.style.display = provider === "maptiler" ? "block" : "none";
+    gLogoEl.style.display = provider === "google" ? "block" : "none";
   }
   function setActiveStyle(key) {
     wantedStyle = key;
     Object.keys(styleBtns).forEach(function (k) { styleBtns[k].classList.toggle("is-active", k === key); });
+    if (key === "streets" && !googleFailed) {
+      getGoogleStyle().then(function (st) {
+        if (wantedStyle === "streets" && !googleFailed) applyStyle(st, "google");
+      }).catch(function () {
+        googleFailed = true;
+        if (wantedStyle === "streets") setActiveStyle("streets");
+      });
+      return;
+    }
     if (key === "streets" && !streetsMtFailed) {
-      if (streetsMtJson) { applyStyle(streetsMtJson, true); return; }
+      if (streetsMtJson) { applyStyle(streetsMtJson, "maptiler"); return; }
       // Fetch the style ourselves so a late answer cannot overwrite a basemap picked meanwhile.
       fetch(MAPTILER_STREETS_URL).then(function (r) {
         if (!r.ok) throw new Error("maptiler " + r.status);
         return r.json();
       }).then(function (json) {
         streetsMtJson = boldSmallRoads(json);
-        if (wantedStyle === "streets") applyStyle(streetsMtJson, true);
+        if (wantedStyle === "streets") applyStyle(streetsMtJson, "maptiler");
       }).catch(function () {
         streetsMtFailed = true;
-        if (wantedStyle === "streets") applyStyle(STREETS_STYLE, false);
+        if (wantedStyle === "streets") applyStyle(STREETS_STYLE, null);
       });
       return;
     }
-    applyStyle(STYLES[key], false);
+    applyStyle(STYLES[key], null);
   }
-  // Quota used up or key refused part-way through: fall back to the OSM street map.
+  // Daily cap used up or key refused part-way through: Google -> MapTiler -> OSM street map.
   map.on("error", function (e) {
     var er = e && e.error;
-    if (wantedStyle === "streets" && streetsMtJson && !streetsMtFailed && er &&
-        (er.status === 401 || er.status === 403 || er.status === 429) && /maptiler/.test(e.sourceId || "")) {
+    var refused = er && (er.status === 401 || er.status === 403 || er.status === 429);
+    if (!refused || wantedStyle !== "streets") return;
+    if (!googleFailed && e.sourceId === "googleStreets") {
+      googleFailed = true;
+      setActiveStyle("streets");
+    } else if (googleFailed && streetsMtJson && !streetsMtFailed && /maptiler/.test(e.sourceId || "")) {
       streetsMtFailed = true;
-      applyStyle(STREETS_STYLE, false);
+      applyStyle(STREETS_STYLE, null);
     }
   });
   satelliteBtn.addEventListener("click", function () { setActiveStyle("satellite"); });
