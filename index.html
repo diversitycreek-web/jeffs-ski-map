@@ -356,6 +356,60 @@ try {
   .popup-link-row a { display: block; color: var(--text); text-decoration: underline; }
   .popup-link-row a:hover { color: var(--chrome); }
   .popup-actions { display: flex; gap: 6px; margin-top: 8px; }
+  /* Google features: pin card buttons, Street View panel, Google place search */
+  .g-act-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .g-act { padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; }
+  .g-act:hover { background: var(--surface-3); }
+  .sv-panel { position: absolute; top: 12px; left: 12px; z-index: 6; width: min(540px, calc(100% - 24px)); height: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  .sv-panel[hidden] { display: none; }
+  .sv-panel.is-big { width: calc(100% - 24px); height: calc(100% - 24px); }
+  .sv-head { display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-size: 12px; color: var(--text); }
+  .sv-title { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sv-head a { color: var(--text); text-decoration: underline; font-size: 11.5px; white-space: nowrap; }
+  .sv-head button { background: none; border: none; color: var(--text); font-size: 16px; cursor: pointer; padding: 0 4px; }
+  .sv-panel iframe { flex: 1; border: 0; width: 100%; background: #222; }
+  .gsearch { padding: 8px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .gsearch[hidden], .gresults[hidden], .gresults-note[hidden] { display: none; }
+  .gsearch button { width: 100%; text-align: left; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; cursor: pointer; font-family: inherit; }
+  .gsearch button:hover { background: var(--surface-3); }
+  .gsearch button:disabled { opacity: .6; cursor: progress; }
+  .gresults { border-bottom: 1px solid var(--border); flex-shrink: 0; max-height: 38%; overflow-y: auto; background: var(--surface-2); }
+  .gresults-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 20px 4px; font-size: 12px; font-weight: 600; }
+  .gresults-head button { background: none; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+  .gresults-note { padding: 0 20px 6px; font-size: 11px; color: var(--text-muted); }
+  .gresult { display: flex; gap: 9px; width: 100%; text-align: left; padding: 7px 20px; background: none; border: none; border-top: 1px solid var(--border); color: var(--text); cursor: pointer; font-family: inherit; }
+  .gresult:hover { background: var(--surface-3); }
+  .gresult .n { flex: 0 0 20px; height: 20px; border-radius: 50%; background: #d93025; color: #fff; font: 700 10.5px/20px var(--font-body); text-align: center; }
+  .gresult .t { min-width: 0; }
+  .gresult .t b { display: block; font-size: 12.5px; font-weight: 600; }
+  .gresult .t span { display: block; font-size: 11px; color: var(--text-muted); }
+  .g-pin { width: 22px; height: 22px; border-radius: 50%; background: #d93025; color: #fff; font: 700 11px/18px var(--font-body); text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: pointer; box-sizing: border-box; }
+  body.no-gpins .g-pin { display: none; }
+  .trip-summary a { color: var(--chrome); }
+  .sv-panel { top: 92px; height: min(340px, calc(100% - 110px)); }
+  .sv-panel.is-big { top: 92px; height: calc(100% - 106px); }
+  .map-chips { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; padding: 1px 1px 3px; }
+  .map-chips::-webkit-scrollbar { display: none; }
+  .map-chip { pointer-events: auto; flex: 0 0 auto; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.35); font-family: inherit; white-space: nowrap; }
+  .map-chip:hover { background: var(--surface-3); }
+  .map-chip.is-on { background: var(--chrome); color: #fff; border-color: var(--chrome); }
+  .map-chip-sep { flex: 0 0 1px; background: var(--border); margin: 4px 3px; }
+  .g-note { position: absolute; top: 52px; left: 12px; z-index: 4; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .g-note[hidden], .ctx-menu[hidden], .g-note button[hidden] { display: none; }
+  .g-note button { background: none; border: none; color: var(--chrome); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; font-family: inherit; }
+  .ctx-menu { position: absolute; z-index: 7; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; }
+  .ctx-menu button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: none; background: none; color: var(--text); font-size: 12.5px; cursor: pointer; border-radius: 5px; font-family: inherit; }
+  .ctx-menu button:hover { background: var(--surface-3); }
+  .g-cond { margin-top: 7px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .g-cond b { color: var(--text); }
+  .g-more { margin-top: 7px; font-size: 11px; color: var(--text-muted); }
+  .g-more a, .g-more button { color: var(--chrome); background: none; border: none; padding: 0; font-size: 11px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+  body.ruler-on .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
+  body.ruler-on .maplibregl-marker { pointer-events: none; }
+  .trip-leg { font-size: 11px; color: var(--text-muted); padding: 3px 0 3px 28px; border-bottom: 1px solid var(--border); }
+  .trip-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-bottom: 8px; font-size: 11.5px; color: var(--text-muted); }
+  .trip-tools label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .trip-tools button { background: none; border: none; color: var(--chrome); cursor: pointer; font-size: 11.5px; padding: 0; text-decoration: underline; font-family: inherit; }
 
   .run-legend {
     position: absolute; left: 12px; bottom: 12px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border);
@@ -537,7 +591,8 @@ try {
           <button class="style-btn is-active" id="satelliteBtn" type="button">Satellite</button>
           <button class="style-btn" id="hybridBtn" type="button">Hybrid</button>
           <button class="style-btn" id="topoBtn" type="button">Topo</button>
-          <button class="style-btn" id="streetsBtn" type="button">Streets</button>
+          <button class="style-btn" id="streetsBtn" type="button" title="Google Maps street map">Google Map</button>
+          <button class="style-btn" id="googleSatBtn" type="button" title="Google Maps satellite imagery with road names">Google Sat</button>
         </div>
         <button class="toolbar-btn" id="snowBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11"/></svg>
@@ -564,6 +619,14 @@ try {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
         <span id="filtersActiveDot" class="filters-active-dot" hidden></span>
       </button>
+    </div>
+    <div class="gsearch" id="gSearch" hidden>
+      <button id="gSearchBtn" type="button">Search Google Maps for &ldquo;<b id="gSearchTerm"></b>&rdquo; near the map &rsaquo;</button>
+    </div>
+    <div class="gresults" id="gResults" hidden>
+      <div class="gresults-head"><span id="gResultsTitle"></span><button id="gResultsClear" type="button">Clear</button></div>
+      <div class="gresults-note" id="gResultsNote" hidden>Results are drawn on the map in Google Map or Google Sat view.</div>
+      <div id="gResultsList"></div>
     </div>
     <div class="filters-panel" id="filtersPanel" hidden>
       <div class="filters-head">
@@ -602,7 +665,7 @@ try {
         <span class="legend-item"><span class="legend-swatch full"></span>Full / unlimited access</span>
         <span class="legend-item"><span class="legend-swatch limited"></span>Limited / day-capped</span>
       </div>
-      <div>Resort data: epicorikon.com (Epic &amp; Ikon), magicpass.ch (Magic). Trails, lifts &amp; basemap: OpenStreetMap contributors via OpenSkiMap.org &amp; OpenFreeMap. Streets: Google Maps (backup: &copy; MapTiler). Satellite: Esri. Directions: OSRM &amp; Nominatim.</div>
+      <div>Resort data: epicorikon.com (Epic &amp; Ikon), magicpass.ch (Magic). Trails, lifts &amp; basemap: OpenStreetMap contributors via OpenSkiMap.org &amp; OpenFreeMap. Google Map &amp; Google Sat: Google Maps (backup street map: &copy; MapTiler). Satellite: Esri. Place search, Street View &amp; trip routes: Google Maps (backup: OSRM &amp; Nominatim).</div>
     </div>
   </aside>
 
@@ -642,6 +705,32 @@ try {
         <div class="row"><span class="region">Traverses</span>
           <span class="item"><span class="swatch band" style="background:#ff2bd6"></span>Long lift-linked routes</span></div>
       </div>
+      <div class="map-chips" id="mapChips" role="toolbar" aria-label="Search nearby and map tools">
+        <button class="map-chip" type="button" data-q="gas station">Gas</button>
+        <button class="map-chip" type="button" data-q="restaurant">Food</button>
+        <button class="map-chip" type="button" data-q="grocery store supermarket">Groceries</button>
+        <button class="map-chip" type="button" data-q="laundromat">Laundromat</button>
+        <button class="map-chip" type="button" data-q="parking">Parking</button>
+        <button class="map-chip" type="button" data-q="hotel">Hotels</button>
+        <button class="map-chip" type="button" data-q="EV charging station">EV charging</button>
+        <button class="map-chip" type="button" data-q="pharmacy">Pharmacy</button>
+        <button class="map-chip" type="button" data-q="campground">Camping</button>
+        <span class="map-chip-sep"></span>
+        <button class="map-chip" id="chipRuler" type="button" title="Measure a distance: click points on the map">Ruler</button>
+        <button class="map-chip" id="chipCoverage" type="button" title="Show where Street View exists (blue lines)">Street View roads</button>
+        <button class="map-chip" id="chipTraffic" type="button" title="Live traffic on the Google map">Traffic</button>
+      </div>
+      <div class="g-note" id="gNote" hidden><span id="gNoteText"></span><button id="gNoteUndo" type="button" hidden>Undo</button><button id="gNoteClear" type="button">Clear</button></div>
+      <div class="ctx-menu" id="ctxMenu" hidden></div>
+      <div class="sv-panel" id="svPanel" hidden>
+        <div class="sv-head">
+          <span class="sv-title" id="svTitle">Street View</span>
+          <a id="svOpen" href="#" target="_blank" rel="noopener">Open in Google Maps &#8599;</a>
+          <button id="svSize" type="button" title="Bigger / smaller">&#x2922;</button>
+          <button id="svClose" type="button" title="Close">&times;</button>
+        </div>
+        <iframe id="svFrame" title="Google Street View" allowfullscreen></iframe>
+      </div>
       <aside class="trip-drawer" id="tripDrawer">
         <div class="trip-head">
           <h2>Plan a Trip</h2>
@@ -654,6 +743,13 @@ try {
           <div id="tripStopsList"></div>
         </div>
         <div class="trip-foot">
+          <div class="trip-tools">
+            <label><input type="checkbox" id="tripAvoidTolls"> Avoid tolls</label>
+            <label><input type="checkbox" id="tripAvoidHwy"> Avoid highways</label>
+            <button id="tripReverseBtn" type="button">Reverse</button>
+            <button id="tripClearBtn" type="button">Clear all</button>
+            <button id="tripCopyBtn" type="button">Copy trip link</button>
+          </div>
           <div class="trip-summary" id="tripSummary"></div>
           <button class="toolbar-btn primary" id="tripGoBtn" type="button" style="width:100%;justify-content:center;">Get Directions</button>
           <div class="directions-error" id="tripError" hidden></div>
@@ -1027,39 +1123,36 @@ try {
   // address (and localhost), and the project has a hard cap of 3,000 tile requests a day, so it
   // cannot run up a bill. If Google refuses (cap reached, key problem) we fall back to MapTiler, then OSM.
   var GOOGLE_KEY = "AIzaSyDfv7DAlWGJHlHUfn6Q1u1itEUvDKvIj7o";
-  var googleSession = null, googleSessionP = null, googleFailed = false;
-  function getGoogleStyle() {
+  var googleSessions = {}, googleFailed = false;
+  // kind "map" = roadmap, "sat" = satellite imagery with road names. One session per kind, reused
+  // until it is about to expire (Google sessions last about two weeks).
+  function getGoogleStyle(kind) {
     var now = Math.floor(Date.now() / 1000);
-    if (googleSession && googleSession.expiry - now > 3600) return Promise.resolve(googleSession.style);
-    if (googleSessionP) return googleSessionP;
-    var hiDpi = (window.devicePixelRatio || 1) >= 1.5;
-    var body = { mapType: "roadmap", language: "en-US", region: "US" };
-    if (hiDpi) { body.scale = "scaleFactor2x"; body.highDpi = true; }
-    googleSessionP = fetch("https://tile.googleapis.com/v1/createSession?key=" + GOOGLE_KEY, {
+    var sess = googleSessions[kind] || (googleSessions[kind] = {});
+    if (sess.style && sess.expiry - now > 3600) return Promise.resolve(sess.style);
+    if (sess.p) return sess.p;
+    var body = { mapType: kind === "sat" ? "satellite" : "roadmap", language: "en-US", region: "US" };
+    if (kind === "sat") body.layerTypes = ["layerRoadmap"];
+    if ((window.devicePixelRatio || 1) >= 1.5) { body.scale = "scaleFactor2x"; body.highDpi = true; }
+    var srcId = kind === "sat" ? "googleSat" : "googleStreets";
+    sess.p = fetch("https://tile.googleapis.com/v1/createSession?key=" + GOOGLE_KEY, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) throw new Error("google " + r.status);
       return r.json();
     }).then(function (j) {
-      var st = {
-        version: 8,
-        glyphs: GLYPHS,
-        sources: {
-          googleStreets: {
-            type: "raster",
-            tiles: ["https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=" + j.session + "&key=" + GOOGLE_KEY],
-            tileSize: 256,
-            maxzoom: 22,
-            attribution: "Map data &copy;" + new Date().getFullYear() + " Google"
-          }
-        },
-        layers: [{ id: "googleStreets", type: "raster", source: "googleStreets" }]
+      var st = { version: 8, glyphs: GLYPHS, sources: {}, layers: [{ id: srcId, type: "raster", source: srcId }] };
+      st.sources[srcId] = {
+        type: "raster",
+        tiles: ["https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=" + j.session + "&key=" + GOOGLE_KEY],
+        tileSize: 256,
+        maxzoom: 20,
+        attribution: "Map data &copy;" + new Date().getFullYear() + " Google"
       };
-      googleSession = { style: st, expiry: parseInt(j.expiry, 10) };
-      googleSessionP = null;
+      sess.style = st; sess.expiry = parseInt(j.expiry, 10); sess.p = null;
       return st;
-    }, function (err) { googleSessionP = null; throw err; });
-    return googleSessionP;
+    }, function (err) { sess.p = null; throw err; });
+    return sess.p;
   }
   // MapTiler draws minor roads, service roads, tracks and paths as thin pale hairlines. Make them
   // easier to read: wider lines, a darker edge, and show them one zoom level earlier. Widths are
@@ -1109,6 +1202,10 @@ try {
     attributionControl: true
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  // "Find me" (asks for location only when pressed) and scale bars, like Google Maps.
+  map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false, showAccuracyCircle: false }), "bottom-right");
+  map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: "imperial" }), "bottom-right");
+  map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: "metric" }), "bottom-right");
 
   function ensureLabelLayer(id, spec, attempt) {
     attempt = attempt || 0;
@@ -1555,7 +1652,8 @@ try {
     }
 
     if (!map.getSource("route")) {
-      map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      // keeps the drawn route when the basemap is switched (setStyle wipes sources)
+      map.addSource("route", { type: "geojson", data: lastRouteGeo || { type: "FeatureCollection", features: [] } });
     }
     // A dark casing under the white line so it stays visible against pale
     // terrain backgrounds, not just satellite imagery.
@@ -1615,7 +1713,9 @@ try {
   var hybridBtn = document.getElementById("hybridBtn");
   var topoBtn = document.getElementById("topoBtn");
   var streetsBtn = document.getElementById("streetsBtn");
-  var styleBtns = { satellite: satelliteBtn, hybrid: hybridBtn, topo: topoBtn, streets: streetsBtn };
+  var googleSatBtn = document.getElementById("googleSatBtn");
+  var styleBtns = { satellite: satelliteBtn, hybrid: hybridBtn, topo: topoBtn, streets: streetsBtn, googlesat: googleSatBtn };
+  var googleShown = false;
   var wantedStyle = "satellite";
   // The free MapTiler plan asks for its logo on the map: a small corner link shown only while
   // MapTiler Streets is on screen.
@@ -1636,19 +1736,23 @@ try {
     map.setStyle(style);
     mtLogoEl.style.display = provider === "maptiler" ? "block" : "none";
     gLogoEl.style.display = provider === "google" ? "block" : "none";
+    googleShown = provider === "google";
+    document.body.classList.toggle("no-gpins", !googleShown);
+    if (typeof updateGNote === "function") updateGNote();
   }
   function setActiveStyle(key) {
     wantedStyle = key;
     Object.keys(styleBtns).forEach(function (k) { styleBtns[k].classList.toggle("is-active", k === key); });
-    if (key === "streets" && !googleFailed) {
-      getGoogleStyle().then(function (st) {
-        if (wantedStyle === "streets" && !googleFailed) applyStyle(st, "google");
+    if ((key === "streets" || key === "googlesat") && !googleFailed) {
+      getGoogleStyle(key === "googlesat" ? "sat" : "map").then(function (st) {
+        if (wantedStyle === key && !googleFailed) applyStyle(st, "google");
       }).catch(function () {
         googleFailed = true;
-        if (wantedStyle === "streets") setActiveStyle("streets");
+        if (wantedStyle === key) setActiveStyle(key === "googlesat" ? "satellite" : "streets");
       });
       return;
     }
+    if (key === "googlesat") { setActiveStyle("satellite"); return; }
     if (key === "streets" && !streetsMtFailed) {
       if (streetsMtJson) { applyStyle(streetsMtJson, "maptiler"); return; }
       // Fetch the style ourselves so a late answer cannot overwrite a basemap picked meanwhile.
@@ -1666,15 +1770,17 @@ try {
     }
     applyStyle(STYLES[key], null);
   }
-  // Daily cap used up or key refused part-way through: Google -> MapTiler -> OSM street map.
+  // Daily cap used up or key refused part-way through: Google -> MapTiler -> OSM street map
+  // (Google satellite -> Esri satellite).
   map.on("error", function (e) {
     var er = e && e.error;
     var refused = er && (er.status === 401 || er.status === 403 || er.status === 429);
-    if (!refused || wantedStyle !== "streets") return;
-    if (!googleFailed && e.sourceId === "googleStreets") {
+    if (!refused) return;
+    if (!googleFailed && (e.sourceId === "googleStreets" || e.sourceId === "googleSat")) {
       googleFailed = true;
-      setActiveStyle("streets");
-    } else if (googleFailed && streetsMtJson && !streetsMtFailed && /maptiler/.test(e.sourceId || "")) {
+      if (wantedStyle === "googlesat") setActiveStyle("satellite");
+      else if (wantedStyle === "streets") setActiveStyle("streets");
+    } else if (wantedStyle === "streets" && googleFailed && streetsMtJson && !streetsMtFailed && /maptiler/.test(e.sourceId || "")) {
       streetsMtFailed = true;
       applyStyle(STREETS_STYLE, null);
     }
@@ -1683,6 +1789,7 @@ try {
   hybridBtn.addEventListener("click", function () { setActiveStyle("hybrid"); });
   topoBtn.addEventListener("click", function () { setActiveStyle("topo"); });
   streetsBtn.addEventListener("click", function () { setActiveStyle("streets"); });
+  googleSatBtn.addEventListener("click", function () { setActiveStyle("googlesat"); });
 
 
   // ---------------------------------------------------------------------
@@ -2510,6 +2617,7 @@ try {
     return '<span class="access-pill" style="background:' + cat.color + ';color:#101418">' + cat.pill + "</span>";
   }
   map.on("click", "p4n-spots", function (e) {
+    if (rulerOn) return; // the ruler takes every click while it is on
     var f = e.features[0], props = f.properties, coords = f.geometry.coordinates.slice();
     var detail = [];
     if (props.pr) detail.push("Price: " + props.pr);
@@ -2822,6 +2930,17 @@ try {
       linkRow2.innerHTML = '<a href="' + link.url + '" target="_blank" rel="noopener">' + link.label + " &#8599;</a>";
       popupNode.appendChild(linkRow2);
     });
+    var svRow = document.createElement("div");
+    svRow.className = "popup-link-row";
+    var svLink = document.createElement("a");
+    svLink.href = "#"; svLink.textContent = "Street View here \u203A";
+    svLink.addEventListener("click", function (ev) { ev.preventDefault(); openStreetView(coords[1], coords[0], opts.name); });
+    svRow.appendChild(svLink);
+    popupNode.appendChild(svRow);
+    var condBox = document.createElement("div");
+    condBox.className = "g-cond";
+    popupNode.appendChild(condBox);
+    fillConditions(condBox, coords[1], coords[0]);
     var actionsWrap = document.createElement("div");
     actionsWrap.className = "popup-actions";
     if (opts.skiedKey) actionsWrap.appendChild(makeSkiedBtn(opts.skiedKey, opts.skiedData));
@@ -2852,6 +2971,7 @@ try {
   // All-areas blue-dot click popup
   // ---------------------------------------------------------------------
   map.on("click", "all-areas-dot", function (e) {
+    if (rulerOn) return;
     // A park4night diamond drawn over a blue dot takes the click.
     if (map.getLayer("p4n-spots") && map.queryRenderedFeatures(e.point, { layers: ["p4n-spots"] }).length) return;
     var f = e.features[0];
@@ -2874,6 +2994,441 @@ try {
   });
 
   // ---------------------------------------------------------------------
+  // Google features: click anywhere for a pin card (Street View, open in Google Maps, add to
+  // trip, elevation + weather + address; Cmd/Ctrl-click goes straight to Street View;
+  // right-click or long-press for a menu), search Google Maps for places (box, Enter, or the
+  // chips along the top), Google driving routes for Plan a Trip, a ruler, Street View coverage
+  // and live traffic. Every Google service has a hard daily cap in the Google Cloud project, and
+  // each browser also gets a small daily allowance here so one visitor cannot use up the shared cap.
+  // ---------------------------------------------------------------------
+  function usageLeft(kind, perDay) {
+    var day = new Date().toISOString().slice(0, 10), k = "skimap_g_" + kind, rec = {};
+    try { rec = JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { rec = {}; }
+    if (rec.d !== day) rec = { d: day, n: 0 };
+    if (rec.n >= perDay) return false;
+    rec.n++;
+    try { localStorage.setItem(k, JSON.stringify(rec)); } catch (e) {}
+    return true;
+  }
+  function gEl(id) { return document.getElementById(id); }
+  function num(x) { return Number(x) || 0; }
+
+  // ---- small status pill at the top of the map ----
+  var gNote = gEl("gNote"), gNoteText = gEl("gNoteText"), gNoteClear = gEl("gNoteClear"), gNoteUndo = gEl("gNoteUndo");
+  var noteClearFn = null, noteUndoFn = null, noteTimer = null;
+  function setNote(text, clearLabel, onClear, onUndo, autoHideMs) {
+    clearTimeout(noteTimer);
+    gNoteText.textContent = text;
+    gNoteClear.textContent = clearLabel || "OK";
+    noteClearFn = onClear || null; noteUndoFn = onUndo || null;
+    gNoteUndo.hidden = !onUndo;
+    gNote.hidden = false;
+    if (autoHideMs) noteTimer = setTimeout(function () { gNote.hidden = true; }, autoHideMs);
+  }
+  function hideNote() { clearTimeout(noteTimer); gNote.hidden = true; noteClearFn = null; noteUndoFn = null; }
+  gNoteClear.addEventListener("click", function () { var f = noteClearFn; hideNote(); if (f) f(); });
+  gNoteUndo.addEventListener("click", function () { if (noteUndoFn) noteUndoFn(); });
+
+  // ---- Street View (Google's free Maps Embed panel) ----
+  var svPanel = gEl("svPanel"), svFrame = gEl("svFrame"), svTitle = gEl("svTitle"), svOpen = gEl("svOpen");
+  function openStreetView(lat, lng, name) {
+    svTitle.textContent = "Street View" + (name ? " \u00b7 " + name : "");
+    svFrame.src = "https://www.google.com/maps/embed/v1/streetview?key=" + GOOGLE_KEY + "&location=" + lat.toFixed(6) + "," + lng.toFixed(6) + "&fov=90";
+    svOpen.href = "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + lat.toFixed(6) + "," + lng.toFixed(6);
+    svPanel.hidden = false;
+  }
+  function closeStreetView() { svPanel.hidden = true; svFrame.src = "about:blank"; }
+  gEl("svClose").addEventListener("click", closeStreetView);
+  gEl("svSize").addEventListener("click", function () { svPanel.classList.toggle("is-big"); });
+
+  // ---- elevation, weather and address for any spot (Open-Meteo and OpenStreetMap, both free) ----
+  function wmo(c) {
+    if (c === 0) return "Clear"; if (c <= 3) return "Partly cloudy"; if (c <= 48) return "Fog";
+    if (c <= 57) return "Drizzle"; if (c <= 67) return "Rain"; if (c <= 77) return "Snow";
+    if (c <= 82) return "Rain showers"; if (c <= 86) return "Snow showers"; return "Thunderstorm";
+  }
+  function fillConditions(box, lat, lng) {
+    box.textContent = "Loading elevation and weather\u2026";
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(4) + "&longitude=" + lng.toFixed(4) +
+          "&current=temperature_2m,wind_speed_10m,weather_code&daily=snowfall_sum&forecast_days=3&timezone=auto")
+      .then(function (r) { if (!r.ok) throw new Error("wx"); return r.json(); })
+      .then(function (d) {
+        var c = d.current || {}, sn = (d.daily && d.daily.snowfall_sum) || [], lines = [];
+        if (d.elevation != null) lines.push("Elevation <b>" + Math.round(num(d.elevation)).toLocaleString() + " m</b> (" + Math.round(num(d.elevation) * 3.28084).toLocaleString() + " ft)");
+        if (c.temperature_2m != null) lines.push("Now <b>" + Math.round(num(c.temperature_2m)) + "\u00b0C</b> / " + Math.round(num(c.temperature_2m) * 9 / 5 + 32) + "\u00b0F, " +
+          wmo(num(c.weather_code)).toLowerCase() + ", wind " + Math.round(num(c.wind_speed_10m)) + " km/h");
+        if (sn.length) lines.push("New snow next 3 days: <b>" + sn.map(function (v) { return Math.round(num(v)); }).join(" / ") + " cm</b>");
+        box.innerHTML = lines.join("<br>");
+        if (!lines.length) box.textContent = "";
+      }).catch(function () { box.textContent = ""; });
+  }
+  function reverseGeocode(lat, lng) {
+    return fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&addressdetails=1&lat=" + lat.toFixed(6) + "&lon=" + lng.toFixed(6))
+      .then(function (r) { if (!r.ok) throw new Error("rev"); return r.json(); })
+      .then(function (d) {
+        var a = d.address || {};
+        var street = [a.house_number, a.road].filter(Boolean).join(" ") || a.pedestrian || a.path || d.name || "";
+        var town = a.city || a.town || a.village || a.hamlet || a.municipality || "";
+        var short = [street, town].filter(Boolean).join(", ") || (d.display_name || "").split(",").slice(0, 2).join(",");
+        var full = [short, a.county || a.state, a.country].filter(Boolean).join(", ");
+        return { short: short, full: full || d.display_name || "" };
+      });
+  }
+
+  // ---- pin card (a clicked spot or a search result) ----
+  var gPopup = null, gPins = [];
+  function gButton(label, title, onClick) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "g-act"; b.textContent = label; if (title) b.title = title;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  function pinLink(lat, lng) { return location.origin + location.pathname + "?pin=" + lat.toFixed(5) + "," + lng.toFixed(5); }
+  function copyText(text, btn) {
+    var done = function () { if (btn) { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy this:", text); });
+    else window.prompt("Copy this:", text);
+  }
+  function openPlacePopup(pl) {
+    hideHoverTooltip();
+    var node = document.createElement("div");
+    var nm = document.createElement("div"); nm.className = "popup-name"; nm.textContent = pl.name; node.appendChild(nm);
+    var sub = document.createElement("div"); sub.className = "popup-loc";
+    sub.textContent = [pl.type, pl.address].filter(Boolean).join(" \u00b7 ") || (pl.lat.toFixed(5) + ", " + pl.lng.toFixed(5));
+    node.appendChild(sub);
+    var row = document.createElement("div"); row.className = "g-act-row";
+    row.appendChild(gButton("Street View", "See this spot in Google Street View", function () { openStreetView(pl.lat, pl.lng, pl.name); }));
+    var a = document.createElement("a");
+    a.className = "g-act"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Google Maps \u2197";
+    a.href = pl.url || ("https://www.google.com/maps/search/?api=1&query=" + pl.lat.toFixed(6) + "," + pl.lng.toFixed(6));
+    row.appendChild(a);
+    row.appendChild(gButton("+ Trip", "Add to your trip", function () { addTripStop({ name: pl.name, lat: pl.lat, lng: pl.lng, loc: pl.address || "" }); }));
+    node.appendChild(row);
+    var cond = document.createElement("div"); cond.className = "g-cond"; node.appendChild(cond);
+    fillConditions(cond, pl.lat, pl.lng);
+    var more = document.createElement("div"); more.className = "g-more";
+    var waze = document.createElement("a"); waze.target = "_blank"; waze.rel = "noopener"; waze.textContent = "Waze";
+    waze.href = "https://waze.com/ul?ll=" + pl.lat.toFixed(6) + "," + pl.lng.toFixed(6) + "&navigate=yes";
+    var apple = document.createElement("a"); apple.target = "_blank"; apple.rel = "noopener"; apple.textContent = "Apple Maps";
+    apple.href = "https://maps.apple.com/?ll=" + pl.lat.toFixed(6) + "," + pl.lng.toFixed(6) + "&q=" + encodeURIComponent(pl.name);
+    var cp = document.createElement("button"); cp.type = "button"; cp.textContent = "Copy link";
+    cp.addEventListener("click", function () { copyText(pinLink(pl.lat, pl.lng), cp); });
+    var cc = document.createElement("button"); cc.type = "button"; cc.textContent = "Copy coordinates";
+    cc.addEventListener("click", function () { copyText(pl.lat.toFixed(6) + ", " + pl.lng.toFixed(6), cc); });
+    more.appendChild(waze); more.appendChild(document.createTextNode(" \u00b7 ")); more.appendChild(apple);
+    more.appendChild(document.createTextNode(" \u00b7 ")); more.appendChild(cp);
+    more.appendChild(document.createTextNode(" \u00b7 ")); more.appendChild(cc);
+    node.appendChild(more);
+    if (gPopup) gPopup.remove();
+    gPopup = new maplibregl.Popup({ closeButton: true, maxWidth: "290px", focusAfterOpen: false })
+      .setLngLat([pl.lng, pl.lat]).setDOMContent(node).addTo(map);
+    if (pl.dropped) {
+      reverseGeocode(pl.lat, pl.lng).then(function (r) {
+        if (!r.short) return;
+        pl.name = r.short; pl.address = r.full;
+        nm.textContent = r.short; sub.textContent = r.full;
+      }).catch(function () {});
+    }
+  }
+  function droppedAt(lngLat) { return { name: "Dropped pin", lat: lngLat.lat, lng: lngLat.lng, dropped: true }; }
+
+  // ---- right-click (or long-press) menu ----
+  var ctxMenu = gEl("ctxMenu"), ctxOpenedAt = 0;
+  function hideCtx() { ctxMenu.hidden = true; }
+  function stopFromPoint(lngLat, cb) {
+    var fallback = { name: "Pin " + lngLat.lat.toFixed(4) + ", " + lngLat.lng.toFixed(4), lat: lngLat.lat, lng: lngLat.lng, loc: "" };
+    reverseGeocode(lngLat.lat, lngLat.lng).then(function (r) {
+      cb({ name: r.short || fallback.name, lat: lngLat.lat, lng: lngLat.lng, loc: r.full || "" });
+    }, function () { cb(fallback); });
+  }
+  function showCtx(point, lngLat) {
+    ctxMenu.innerHTML = "";
+    var items = [
+      ["What\u2019s here?", function () { openPlacePopup(droppedAt(lngLat)); }],
+      ["Street View here", function () { openStreetView(lngLat.lat, lngLat.lng, ""); }],
+      ["Directions from here", function () { stopFromPoint(lngLat, function (st) { insertTripStop(st, 0); }); }],
+      ["Directions to here", function () { stopFromPoint(lngLat, function (st) { addTripStop(st); }); }],
+      ["Measure distance from here", function () { startRuler(lngLat); }],
+      ["Copy coordinates", function () { copyText(lngLat.lat.toFixed(6) + ", " + lngLat.lng.toFixed(6)); }]
+    ];
+    items.forEach(function (it) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = it[0];
+      b.addEventListener("click", function () { hideCtx(); it[1](); });
+      ctxMenu.appendChild(b);
+    });
+    var box = map.getContainer();
+    ctxMenu.hidden = false;
+    var w = ctxMenu.offsetWidth, h = ctxMenu.offsetHeight;
+    ctxMenu.style.left = Math.max(4, Math.min(point.x, box.clientWidth - w - 4)) + "px";
+    ctxMenu.style.top = Math.max(4, Math.min(point.y, box.clientHeight - h - 4)) + "px";
+    ctxOpenedAt = Date.now();
+  }
+  map.on("contextmenu", function (e) {
+    if (e.originalEvent) e.originalEvent.preventDefault();
+    showCtx(e.point, e.lngLat);
+  });
+  var lpTimer = null;
+  map.on("touchstart", function (e) {
+    clearTimeout(lpTimer);
+    if (e.originalEvent && e.originalEvent.touches && e.originalEvent.touches.length > 1) return;
+    lpTimer = setTimeout(function () { showCtx(e.point, e.lngLat); }, 650);
+  });
+  ["touchend", "touchmove", "touchcancel", "movestart", "zoomstart"].forEach(function (ev) { map.on(ev, function () { clearTimeout(lpTimer); }); });
+  map.on("movestart", hideCtx);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    hideCtx();
+    if (!svPanel.hidden) closeStreetView();
+    if (rulerOn) stopRuler();
+  });
+
+  // ---- ruler ----
+  var rulerOn = false, rulerPts = [];
+  function haversine(a, b) {
+    var R = 6371008.8, rad = Math.PI / 180, dLat = (b[1] - a[1]) * rad, dLng = (b[0] - a[0]) * rad;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)));
+  }
+  function rulerData() {
+    var f = rulerPts.map(function (c) { return { type: "Feature", geometry: { type: "Point", coordinates: c }, properties: {} }; });
+    if (rulerPts.length > 1) f.push({ type: "Feature", geometry: { type: "LineString", coordinates: rulerPts }, properties: {} });
+    return { type: "FeatureCollection", features: f };
+  }
+  function drawRuler() {
+    var src = map.getSource("ruler");
+    if (src) src.setData(rulerData());
+    var m = 0;
+    for (var i = 1; i < rulerPts.length; i++) m += haversine(rulerPts[i - 1], rulerPts[i]);
+    if (rulerOn) {
+      setNote(rulerPts.length < 2 ? "Ruler: click the map to place points" :
+        "Ruler: " + (m / 1000).toFixed(m < 10000 ? 2 : 1) + " km / " + (m / 1609.344).toFixed(m < 16093 ? 2 : 1) + " mi across " + rulerPts.length + " points",
+        "Done", stopRuler, rulerPts.length ? function () { rulerPts.pop(); drawRuler(); } : null);
+    }
+  }
+  function startRuler(first) {
+    rulerOn = true; rulerPts = first ? [[first.lng, first.lat]] : [];
+    document.body.classList.add("ruler-on"); gEl("chipRuler").classList.add("is-on");
+    if (gPopup) { gPopup.remove(); gPopup = null; }
+    drawRuler();
+  }
+  function stopRuler() {
+    rulerOn = false; rulerPts = [];
+    document.body.classList.remove("ruler-on"); gEl("chipRuler").classList.remove("is-on");
+    drawRuler(); hideNote();
+  }
+  gEl("chipRuler").addEventListener("click", function () { if (rulerOn) stopRuler(); else startRuler(null); });
+
+  // ---- Street View coverage and live traffic: transparent Google overlays (opt-in, each tile counts toward the daily cap) ----
+  var OVERLAYS = {
+    cov: { src: "googleCov", layer: "googleCov", type: "layerStreetview", chip: "chipCoverage", on: false, sess: null, url: null, expiry: 0, opacity: 0.95 },
+    traffic: { src: "googleTraffic", layer: "googleTraffic", type: "layerTraffic", chip: "chipTraffic", on: false, sess: null, url: null, expiry: 0, opacity: 0.9 }
+  };
+  function overlayUrl(o) {
+    var now = Math.floor(Date.now() / 1000);
+    if (o.url && o.expiry - now > 3600) return Promise.resolve(o.url);
+    if (o.sess) return o.sess;
+    var body = { mapType: "roadmap", language: "en-US", region: "US", layerTypes: [o.type], overlay: true };
+    if ((window.devicePixelRatio || 1) >= 1.5) { body.scale = "scaleFactor2x"; body.highDpi = true; }
+    o.sess = fetch("https://tile.googleapis.com/v1/createSession?key=" + GOOGLE_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) { if (!r.ok) throw new Error("overlay " + r.status); return r.json(); })
+      .then(function (j) {
+        o.url = "https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=" + j.session + "&key=" + GOOGLE_KEY;
+        o.expiry = parseInt(j.expiry, 10); o.sess = null; return o.url;
+      }, function (err) { o.sess = null; throw err; });
+    return o.sess;
+  }
+  function syncChips() {
+    Object.keys(OVERLAYS).forEach(function (k) { gEl(OVERLAYS[k].chip).classList.toggle("is-on", OVERLAYS[k].on && googleShown); });
+  }
+  function ensureOverlays() {
+    Object.keys(OVERLAYS).forEach(function (k) {
+      var o = OVERLAYS[k], has = !!map.getSource(o.src), want = o.on && googleShown;
+      if (has && !want) {
+        if (map.getLayer(o.layer)) map.removeLayer(o.layer);
+        map.removeSource(o.src);
+      } else if (want && !has && !o.adding) {
+        o.adding = true;
+        overlayUrl(o).then(function (url) {
+          o.adding = false;
+          if (!(o.on && googleShown) || map.getSource(o.src)) return;
+          try {
+            map.addSource(o.src, { type: "raster", tiles: [url], tileSize: 256, maxzoom: 22 });
+            map.addLayer({ id: o.layer, type: "raster", source: o.src, paint: { "raster-opacity": o.opacity } }, map.getLayer("ruler-line") ? "ruler-line" : undefined);
+          } catch (e) { setTimeout(ensureGLayers, 400); }
+        }, function () { o.adding = false; o.on = false; syncChips(); setNote("Google overlay isn\u2019t available right now.", "OK", null, null, 5000); });
+      }
+    });
+  }
+  function ensureGLayers() {
+    try {
+      if (!map.getSource("ruler")) {
+        map.addSource("ruler", { type: "geojson", data: rulerData() });
+        map.addLayer({ id: "ruler-line", type: "line", source: "ruler", filter: ["==", "$type", "LineString"],
+          layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffd400", "line-width": 3.5 } });
+        map.addLayer({ id: "ruler-pts", type: "circle", source: "ruler", filter: ["==", "$type", "Point"],
+          paint: { "circle-radius": 5.5, "circle-color": "#ffffff", "circle-stroke-color": "#b38f00", "circle-stroke-width": 2 } });
+      }
+      ensureOverlays();
+      if (map.getLayer("route-line")) {
+        map.setPaintProperty("route-line", "line-color", googleShown ? "#1a73e8" : "#ffffff");
+        map.setPaintProperty("route-line", "line-width", googleShown ? 5.5 : 4);
+        map.setPaintProperty("route-line", "line-opacity", googleShown ? 1 : 0.95);
+        map.setPaintProperty("route-line-casing", "line-color", googleShown ? "#ffffff" : "#1a1d21");
+        map.setPaintProperty("route-line-casing", "line-width", googleShown ? 9 : 6.5);
+        map.setPaintProperty("route-line-casing", "line-opacity", googleShown ? 0.95 : 0.55);
+      }
+    } catch (e) { /* style not ready yet: the next styledata tick retries */ }
+  }
+  map.on("styledata", ensureGLayers);
+  map.on("load", ensureGLayers);
+  Object.keys(OVERLAYS).forEach(function (k) {
+    gEl(OVERLAYS[k].chip).addEventListener("click", function () {
+      var o = OVERLAYS[k];
+      o.on = !o.on;
+      if (o.on && googleFailed) { o.on = false; setNote("Google map overlays aren\u2019t available right now.", "OK", null, null, 5000); return; }
+      if (o.on && !googleShown) { setActiveStyle("streets"); }
+      else ensureGLayers();
+      syncChips();
+      if (o.on && k === "cov") setNote("Blue lines show where Street View exists. Click the map on one.", "OK", null, null, 7000);
+    });
+  });
+  map.on("error", function (e) {
+    var er = e && e.error;
+    if (!(er && (er.status === 401 || er.status === 403 || er.status === 429))) return;
+    Object.keys(OVERLAYS).forEach(function (k) {
+      var o = OVERLAYS[k];
+      if (e.sourceId === o.src && o.on) { o.on = false; ensureGLayers(); syncChips(); setNote("Google\u2019s daily map limit is reached, so the overlay was switched off.", "OK", null, null, 8000); }
+    });
+  });
+
+  // ---- click anywhere that is not a resort, pin or park4night spot (dragging does not count as a click) ----
+  map.on("click", function (e) {
+    var t = e.originalEvent && e.originalEvent.target;
+    if (t && t.closest && t.closest(".maplibregl-marker, .maplibregl-popup")) return;
+    if (!ctxMenu.hidden || Date.now() - ctxOpenedAt < 500) { hideCtx(); return; }
+    if (rulerOn) { rulerPts.push([e.lngLat.lng, e.lngLat.lat]); drawRuler(); return; }
+    var hitLayers = ["all-areas-dot", "p4n-spots"].filter(function (id) { return map.getLayer(id); });
+    if (hitLayers.length && map.queryRenderedFeatures(e.point, { layers: hitLayers }).length) return;
+    var lat = e.lngLat.lat, lng = e.lngLat.lng;
+    if (e.originalEvent && (e.originalEvent.ctrlKey || e.originalEvent.metaKey)) { openStreetView(lat, lng, ""); return; }
+    openPlacePopup(droppedAt(e.lngLat));
+  });
+
+  // ---- Google place search (Places API; only the cheaper "Pro" fields) ----
+  function googlePlacesSearch(q, max) {
+    if (!usageLeft("search", 25)) return Promise.reject(Object.assign(new Error("limit"), { local: true }));
+    var c = map.getCenter(), box = map.getContainer();
+    var mpp = 156543.03 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, map.getZoom());
+    var radius = Math.max(1000, Math.min(50000, mpp * Math.min(box.clientWidth, box.clientHeight) / 2));
+    return fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json", "X-Goog-Api-Key": GOOGLE_KEY,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri,places.primaryTypeDisplayName"
+      },
+      body: JSON.stringify({ textQuery: q, maxResultCount: max || 10, locationBias: { circle: { center: { latitude: c.lat, longitude: c.lng }, radius: radius } } })
+    }).then(function (r) {
+      if (!r.ok) { var er = new Error("places " + r.status); er.status = r.status; throw er; }
+      return r.json();
+    }).then(function (d) {
+      return (d.places || []).map(function (p) {
+        return { id: p.id, name: (p.displayName && p.displayName.text) || q, address: p.formattedAddress || "",
+                 type: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || "",
+                 lat: p.location.latitude, lng: p.location.longitude, url: p.googleMapsUri };
+      });
+    });
+  }
+  var gSearchBox = gEl("gSearch"), gSearchBtn = gEl("gSearchBtn"), gSearchTerm = gEl("gSearchTerm");
+  var gResultsBox = gEl("gResults"), gResultsTitle = gEl("gResultsTitle"), gResultsList = gEl("gResultsList"), gResultsNote = gEl("gResultsNote");
+  function updateGNote() {
+    if (!gResultsNote) return;
+    gResultsNote.hidden = googleShown || !gPins.length;
+    syncChips();
+  }
+  function clearGResults() {
+    gPins.forEach(function (m) { m.remove(); }); gPins = [];
+    gResultsList.innerHTML = ""; gResultsBox.hidden = true;
+    if (gPopup) { gPopup.remove(); gPopup = null; }
+    if (!rulerOn) hideNote();
+  }
+  gEl("gResultsClear").addEventListener("click", clearGResults);
+  function showGResults(q, places, message) {
+    gPins.forEach(function (m) { m.remove(); }); gPins = [];
+    gResultsList.innerHTML = "";
+    gResultsBox.hidden = false;
+    var title = message || (places.length ? places.length + " result" + (places.length === 1 ? "" : "s") + " for \u201c" + q + "\u201d \u00b7 Google Maps" : "No Google Maps results for \u201c" + q + "\u201d");
+    gResultsTitle.textContent = title;
+    if (!rulerOn) setNote(title, "Clear", clearGResults);
+    var bounds = new maplibregl.LngLatBounds();
+    places.forEach(function (pl, i) {
+      bounds.extend([pl.lng, pl.lat]);
+      var el = document.createElement("div");
+      el.className = "g-pin"; el.textContent = String(i + 1); el.title = pl.name;
+      el.addEventListener("click", function (ev) { ev.stopPropagation(); openPlacePopup(pl); });
+      gPins.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([pl.lng, pl.lat]).addTo(map));
+      var item = document.createElement("button");
+      item.type = "button"; item.className = "gresult";
+      item.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t"><b></b><span></span></span>';
+      item.querySelector("b").textContent = pl.name;
+      item.querySelector(".t > span").textContent = [pl.type, pl.address].filter(Boolean).join(" \u00b7 ");
+      item.addEventListener("click", function () {
+        map.flyTo({ center: [pl.lng, pl.lat], zoom: Math.max(map.getZoom(), 16), duration: 900 });
+        openPlacePopup(pl);
+      });
+      gResultsList.appendChild(item);
+    });
+    if (places.length === 1) map.flyTo({ center: [places[0].lng, places[0].lat], zoom: 16, duration: 900 });
+    else if (places.length) map.fitBounds(bounds, { padding: { top: 90, bottom: 70, left: 70, right: 70 }, maxZoom: 16, duration: 900 });
+    // Google's terms want Google place results shown on a Google map.
+    if (places.length && !googleShown) setActiveStyle("streets");
+    updateGNote();
+  }
+  function runGSearch(q) {
+    q = (q || "").trim();
+    if (q.length < 2) return;
+    gSearchBtn.disabled = true;
+    if (!rulerOn) setNote("Searching Google Maps for \u201c" + q + "\u201d\u2026");
+    googlePlacesSearch(q, 10).then(function (places) {
+      showGResults(q, places);
+    }).catch(function (err) {
+      var msg = err && err.local ? "You have used today\u2019s Google searches in this browser. Try again tomorrow."
+        : (err && (err.status === 429 || err.status === 403) ? "Google\u2019s daily search limit has been reached. Try again tomorrow." : "Google search failed. Try again.");
+      showGResults(q, [], msg);
+    }).then(function () { gSearchBtn.disabled = false; });
+  }
+  searchInput.addEventListener("input", function () {
+    var v = searchInput.value.trim();
+    gSearchBox.hidden = v.length < 2;
+    gSearchTerm.textContent = v;
+  });
+  searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") runGSearch(searchInput.value); });
+  gSearchBtn.addEventListener("click", function () { runGSearch(searchInput.value); });
+  Array.prototype.forEach.call(document.querySelectorAll(".map-chip[data-q]"), function (chip) {
+    chip.addEventListener("click", function () { runGSearch(chip.getAttribute("data-q")); });
+  });
+
+  // ---- opened from a shared pin link (?pin=lat,lng), and a first-visit hint ----
+  (function () {
+    var m = /[?&]pin=(-?[0-9.]+),(-?[0-9.]+)/.exec(location.search);
+    if (m) {
+      var go = function () {
+        var ll = { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+        map.jumpTo({ center: [ll.lng, ll.lat], zoom: 14 });
+        openPlacePopup(droppedAt(ll));
+      };
+      if (map.loaded()) go(); else map.once("load", go);
+    } else {
+      try {
+        if (!localStorage.getItem("skimap_hint_v1")) {
+          localStorage.setItem("skimap_hint_v1", "1");
+          setTimeout(function () { setNote("Tip: click anywhere for a pin \u00b7 right-click for more \u00b7 Cmd/Ctrl-click for Street View", "Got it", null, null, 14000); }, 1500);
+        }
+      } catch (e) {}
+    }
+  })();
+
+  // ---------------------------------------------------------------------
   // Trip planner — multi-stop driving route via OSRM's native multi-
   // waypoint support (one request, ordered legs back).
   // ---------------------------------------------------------------------
@@ -2888,6 +3443,7 @@ try {
   var tripError = document.getElementById("tripError");
   var tripSearchInput = document.getElementById("tripSearchInput");
   var tripMarkers = [];
+  var tripLegs = null, tripRouteInfo = null, lastRouteGeo = null;
 
   function openTrip() {
     document.getElementById("daysDrawer").classList.remove("is-open");
@@ -3212,7 +3768,16 @@ try {
   });
   setInterval(function () { if (!document.hidden && snowEnabled) startSnow(); }, 20 * 60000);
 
+  function insertTripStop(stop, idx) {
+    tripLegs = null; tripRouteInfo = null;
+    tripStops.splice(idx, 0, stop);
+    saveTrip();
+    renderTripStops();
+    renderTripMarkers();
+    openTrip();
+  }
   function addTripStop(stop) {
+    tripLegs = null; tripRouteInfo = null;
     tripStops.push(stop);
     saveTrip();
     renderTripStops();
@@ -3220,6 +3785,7 @@ try {
     openTrip();
   }
   function removeTripStop(i) {
+    tripLegs = null; tripRouteInfo = null;
     tripStops.splice(i, 1);
     saveTrip();
     renderTripStops();
@@ -3228,12 +3794,18 @@ try {
   function moveTripStop(i, dir) {
     var j = i + dir;
     if (j < 0 || j >= tripStops.length) return;
+    tripLegs = null; tripRouteInfo = null;
     var tmp = tripStops[i]; tripStops[i] = tripStops[j]; tripStops[j] = tmp;
     saveTrip();
     renderTripStops();
     renderTripMarkers();
   }
 
+  function fmtDur(sec) {
+    var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    if (m === 60) { h++; m = 0; }
+    return (h ? h + "h " : "") + m + "m";
+  }
   function renderTripStops() {
     tripStopsList.innerHTML = "";
     if (!tripStops.length) {
@@ -3259,8 +3831,16 @@ try {
       actions.appendChild(upBtn); actions.appendChild(downBtn); actions.appendChild(rmBtn);
       row.appendChild(actions);
       tripStopsList.appendChild(row);
+      if (tripLegs && tripLegs.length === tripStops.length - 1 && tripLegs[i]) {
+        var lg = document.createElement("div");
+        lg.className = "trip-leg";
+        lg.textContent = "Drive " + fmtDur(tripLegs[i].t) + " · " + (tripLegs[i].d / 1609.344).toFixed(0) + " mi / " + (tripLegs[i].d / 1000).toFixed(0) + " km";
+        tripStopsList.appendChild(lg);
+      }
     });
-    tripSummary.textContent = tripStops.length + " stop" + (tripStops.length === 1 ? "" : "s");
+    if (tripRouteInfo) { tripSummary.innerHTML = tripRouteInfo; return; }
+    tripSummary.innerHTML = tripStops.length + " stop" + (tripStops.length === 1 ? "" : "s") +
+      (tripStops.length >= 2 ? ' &middot; <a href="' + gmapsTripUrl(tripStops) + '" target="_blank" rel="noopener">Open in Google Maps &#8599;</a>' : "");
   }
   function renderTripMarkers() {
     tripMarkers.forEach(function (m) { m.remove(); });
@@ -3276,6 +3856,12 @@ try {
   }
 
   function geocode(query) {
+    return googlePlacesSearch(query, 1).then(function (r) {
+      if (r.length) return { name: r[0].name, lat: r[0].lat, lng: r[0].lng, loc: r[0].address };
+      return nominatimGeocode(query);
+    }, function () { return nominatimGeocode(query); });
+  }
+  function nominatimGeocode(query) {
     var url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(query);
     return fetch(url, { headers: { "Accept": "application/json" } })
       .then(function (r) { return r.json(); })
@@ -3300,34 +3886,118 @@ try {
     });
   });
 
+  function decodePolyline(str) {
+    var i = 0, lat = 0, lng = 0, out = [], b, shift, result;
+    while (i < str.length) {
+      shift = 0; result = 0;
+      do { b = str.charCodeAt(i++) - 63; result |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+      shift = 0; result = 0;
+      do { b = str.charCodeAt(i++) - 63; result |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+      out.push([lng / 1e5, lat / 1e5]);
+    }
+    return out;
+  }
+  // Google Routes (driving, no live traffic = the basic billing tier); more than 12 stops, a refusal
+  // or the daily cap sends the request to OSRM instead.
+  function googleRoute(stops) {
+    if (stops.length > 12) return Promise.reject(new Error("too many stops"));
+    if (!usageLeft("route", 40)) return Promise.reject(new Error("limit"));
+    function wp(st) { return { location: { latLng: { latitude: st.lat, longitude: st.lng } } }; }
+    var body = { origin: wp(stops[0]), destination: wp(stops[stops.length - 1]), travelMode: "DRIVE", routingPreference: "TRAFFIC_UNAWARE" };
+    var avoidTolls = gEl("tripAvoidTolls").checked, avoidHwy = gEl("tripAvoidHwy").checked;
+    if (avoidTolls || avoidHwy) body.routeModifiers = { avoidTolls: avoidTolls, avoidHighways: avoidHwy };
+    if (stops.length > 2) body.intermediates = stops.slice(1, -1).map(wp);
+    return fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": GOOGLE_KEY,
+                 "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.legs.distanceMeters,routes.legs.duration" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("routes " + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d.routes || !d.routes.length || !d.routes[0].polyline) throw new Error("no route");
+      var rt = d.routes[0];
+      return { coords: decodePolyline(rt.polyline.encodedPolyline), distance: rt.distanceMeters || 0, duration: parseInt(rt.duration, 10) || 0, google: true,
+               legs: (rt.legs || []).map(function (l) { return { d: l.distanceMeters || 0, t: parseInt(l.duration, 10) || 0 }; }) };
+    });
+  }
+  function osrmRoute(stops) {
+    var coordStr = stops.map(function (st) { return st.lng + "," + st.lat; }).join(";");
+    return fetch("https://router.project-osrm.org/route/v1/driving/" + coordStr + "?overview=full&geometries=geojson")
+      .then(function (r) { return r.json(); }).then(function (data) {
+        if (data.code !== "Ok" || !data.routes || !data.routes.length) throw new Error("no route");
+        var rt = data.routes[0];
+        return { coords: rt.geometry.coordinates, distance: rt.distance, duration: rt.duration, google: false,
+                 legs: (rt.legs || []).map(function (l) { return { d: l.distance || 0, t: l.duration || 0 }; }) };
+      });
+  }
+  function gmapsTripUrl(stops) {
+    function ll(st) { return st.lat.toFixed(6) + "," + st.lng.toFixed(6); }
+    var mid = stops.slice(1, -1).map(ll).join("|");
+    return "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + encodeURIComponent(ll(stops[0])) +
+      "&destination=" + encodeURIComponent(ll(stops[stops.length - 1])) + (mid ? "&waypoints=" + encodeURIComponent(mid) : "");
+  }
   document.getElementById("tripGoBtn").addEventListener("click", function () {
     if (tripStops.length < 2) {
       tripError.hidden = false; tripError.textContent = "Add at least 2 stops to get directions.";
       return;
     }
     tripError.hidden = true;
-    var coordStr = tripStops.map(function (s) { return s.lng + "," + s.lat; }).join(";");
-    var url = "https://router.project-osrm.org/route/v1/driving/" + coordStr + "?overview=full&geometries=geojson";
-    fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-      if (data.code !== "Ok" || !data.routes || !data.routes.length) {
-        tripError.hidden = false; tripError.textContent = "Couldn't compute a route between those stops.";
-        return;
-      }
-      var route = data.routes[0];
+    var stops = tripStops.slice();
+    googleRoute(stops).catch(function () { return osrmRoute(stops); }).then(function (rt) {
       var src = map.getSource("route");
-      if (src) src.setData({ type: "Feature", geometry: route.geometry, properties: {} });
-      var km = (route.distance / 1000).toFixed(0);
-      var mi = (route.distance / 1609.34).toFixed(0);
-      var hrs = Math.floor(route.duration / 3600);
-      var mins = Math.round((route.duration % 3600) / 60);
-      tripSummary.innerHTML = tripStops.length + " stops &middot; <b>" + mi + " mi</b> / " + km + " km &middot; <b>" + (hrs ? hrs + "h " : "") + mins + "m</b>";
+      lastRouteGeo = { type: "Feature", geometry: { type: "LineString", coordinates: rt.coords }, properties: {} };
+      if (src) src.setData(lastRouteGeo);
+      var km = (rt.distance / 1000).toFixed(0);
+      var mi = (rt.distance / 1609.34).toFixed(0);
+      var hrs = Math.floor(rt.duration / 3600);
+      var mins = Math.round((rt.duration % 3600) / 60);
+      tripRouteInfo = stops.length + " stops &middot; <b>" + mi + " mi</b> / " + km + " km &middot; <b>" + (hrs ? hrs + "h " : "") + mins + "m</b>" +
+        '<br><a href="' + gmapsTripUrl(stops) + '" target="_blank" rel="noopener">Open in Google Maps &#8599;</a>' + (rt.google ? " &middot; route by Google" : "");
+      tripLegs = rt.legs;
+      renderTripStops();
       var bounds = new maplibregl.LngLatBounds();
-      route.geometry.coordinates.forEach(function (c) { bounds.extend(c); });
+      rt.coords.forEach(function (c) { bounds.extend(c); });
       map.fitBounds(bounds, { padding: 60, duration: 1200 });
+      // Google routes are shown on a Google map.
+      if (rt.google && !googleShown) setActiveStyle("streets");
     }).catch(function () {
-      tripError.hidden = false; tripError.textContent = "Routing request failed — try again.";
+      tripError.hidden = false; tripError.textContent = "Couldn't compute a route between those stops.";
     });
   });
+
+  function clearRouteLine() {
+    lastRouteGeo = null;
+    var src = map.getSource("route");
+    if (src) src.setData({ type: "FeatureCollection", features: [] });
+  }
+  gEl("tripReverseBtn").addEventListener("click", function () {
+    tripStops.reverse(); tripLegs = null; tripRouteInfo = null;
+    saveTrip(); renderTripStops(); renderTripMarkers(); clearRouteLine();
+  });
+  gEl("tripClearBtn").addEventListener("click", function () {
+    tripStops = []; tripLegs = null; tripRouteInfo = null; tripError.hidden = true;
+    saveTrip(); renderTripStops(); renderTripMarkers(); clearRouteLine();
+  });
+  gEl("tripCopyBtn").addEventListener("click", function () {
+    if (!tripStops.length) return;
+    var data = tripStops.map(function (st) { return [st.name || "", Math.round(st.lat * 1e5) / 1e5, Math.round(st.lng * 1e5) / 1e5]; });
+    copyText(location.origin + location.pathname + "?trip=" + encodeURIComponent(JSON.stringify(data)), gEl("tripCopyBtn"));
+  });
+  // opened from a shared trip link (?trip=...)
+  (function () {
+    var m = /[?&]trip=([^&]+)/.exec(location.search);
+    if (!m) return;
+    try {
+      var arr = JSON.parse(decodeURIComponent(m[1]));
+      var stops = arr.slice(0, 25).map(function (a) { return { name: String(a[0] || "Stop").slice(0, 80), lat: Number(a[1]), lng: Number(a[2]), loc: "" }; })
+        .filter(function (st) { return isFinite(st.lat) && isFinite(st.lng) && Math.abs(st.lat) <= 90 && Math.abs(st.lng) <= 180; });
+      if (stops.length) { tripStops = stops; saveTrip(); openTrip(); }
+    } catch (e) {}
+  })();
 
   renderTripStops();
   map.on("load", renderTripMarkers);
