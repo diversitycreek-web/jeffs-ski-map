@@ -54,14 +54,8 @@ jobs:
           fi
           RUN=$(python -c "import json; print(json.load(open('snow/meta.json'))['run'])")
           MSG="Snow forecast: GFS run $RUN"
-          # Data-only commits replace the previous data commit instead of piling up (about 1 MB each, 4 a day).
-          if git log -1 --format=%s | grep -q '^Snow forecast: GFS run'; then
-            git commit --amend --reset-author -q -m "$MSG"
-            git push --force-with-lease origin HEAD:main
-          else
-            git commit -q -m "$MSG"
-            git push origin HEAD:main
-          fi
+          git commit -q -m "$MSG"
+          git push origin HEAD:main
           echo "Published $RUN"
           echo "published=1" >> "$GITHUB_OUTPUT"
 
