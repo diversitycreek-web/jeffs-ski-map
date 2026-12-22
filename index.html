@@ -386,15 +386,18 @@ try {
   .g-pin { width: 22px; height: 22px; border-radius: 50%; background: #d93025; color: #fff; font: 700 11px/18px var(--font-body); text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: pointer; box-sizing: border-box; }
   body.no-gpins .g-pin { display: none; }
   .trip-summary a { color: var(--chrome); }
-  .sv-panel { top: 92px; height: min(340px, calc(100% - 110px)); }
-  .sv-panel.is-big { top: 92px; height: calc(100% - 106px); }
-  .map-chips { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; padding: 1px 1px 3px; }
+  .sv-panel { top: var(--sv-top, 92px); height: min(340px, calc(100% - var(--sv-top, 92px) - 14px)); }
+  .sv-panel.is-big { top: var(--sv-top, 92px); height: calc(100% - var(--sv-top, 92px) - 14px); }
+  .map-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; pointer-events: none; }
+  .map-top > * { pointer-events: auto; }
+  .map-top .map-legend { position: static; max-width: 100%; }
+  .map-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; padding: 1px 1px 3px; max-width: 100%; }
   .map-chips::-webkit-scrollbar { display: none; }
   .map-chip { pointer-events: auto; flex: 0 0 auto; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.35); font-family: inherit; white-space: nowrap; }
   .map-chip:hover { background: var(--surface-3); }
   .map-chip.is-on { background: var(--chrome); color: #fff; border-color: var(--chrome); }
   .map-chip-sep { flex: 0 0 1px; background: var(--border); margin: 4px 3px; }
-  .g-note { position: absolute; top: 52px; left: 12px; z-index: 4; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .g-note { max-width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
   .g-note[hidden], .ctx-menu[hidden], .g-note button[hidden] { display: none; }
   .g-note button { background: none; border: none; color: var(--chrome); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; font-family: inherit; }
   .ctx-menu { position: absolute; z-index: 7; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; }
@@ -676,6 +679,23 @@ try {
     </button>
     <div class="map-stage">
       <div id="map"></div>
+      <div class="map-top" id="mapTop">
+      <div class="map-chips" id="mapChips" role="toolbar" aria-label="Search nearby and map tools">
+        <button class="map-chip" type="button" data-q="gas station">Gas</button>
+        <button class="map-chip" type="button" data-q="restaurant">Food</button>
+        <button class="map-chip" type="button" data-q="grocery store supermarket">Groceries</button>
+        <button class="map-chip" type="button" data-q="laundromat">Laundromat</button>
+        <button class="map-chip" type="button" data-q="parking">Parking</button>
+        <button class="map-chip" type="button" data-q="hotel">Hotels</button>
+        <button class="map-chip" type="button" data-q="EV charging station">EV charging</button>
+        <button class="map-chip" type="button" data-q="pharmacy">Pharmacy</button>
+        <button class="map-chip" type="button" data-q="campground">Camping</button>
+        <span class="map-chip-sep"></span>
+        <button class="map-chip" id="chipRuler" type="button" title="Measure a distance: click points on the map">Ruler</button>
+        <button class="map-chip" id="chipCoverage" type="button" title="Show where Street View exists (blue lines)">Street View roads</button>
+        <button class="map-chip" id="chipTraffic" type="button" title="Live traffic on the Google map">Traffic</button>
+      </div>
+      <div class="g-note" id="gNote" hidden><span id="gNoteText"></span><button id="gNoteUndo" type="button" hidden>Undo</button><button id="gNoteClear" type="button">Clear</button></div>
       <div class="map-legend snow-legend" id="snowLegend" hidden>
         <span id="snowTimestamp">Loading snow forecast&hellip;</span>
         <div class="snow-days" id="snowDays" role="group" aria-label="Forecast day"></div>
@@ -683,6 +703,7 @@ try {
         <span class="snow-scale-lbl" id="snowScaleLbl"></span></span>
         <span style="border-left:1px solid var(--border);padding-left:8px;color:var(--text-muted);" id="snowNote">New snow per day, NOAA GFS model &middot; broad-scale, rough in steep terrain</span>
         <a id="snowMore" class="snow-more" href="https://www.snow-forecast.com/maps/global" target="_blank" rel="noopener">Compare on snow-forecast.com &#8599;</a>
+      </div>
       </div>
       <div class="run-legend">
         <div class="row"><span class="region">Europe</span>
@@ -705,22 +726,6 @@ try {
         <div class="row"><span class="region">Traverses</span>
           <span class="item"><span class="swatch band" style="background:#ff2bd6"></span>Long lift-linked routes</span></div>
       </div>
-      <div class="map-chips" id="mapChips" role="toolbar" aria-label="Search nearby and map tools">
-        <button class="map-chip" type="button" data-q="gas station">Gas</button>
-        <button class="map-chip" type="button" data-q="restaurant">Food</button>
-        <button class="map-chip" type="button" data-q="grocery store supermarket">Groceries</button>
-        <button class="map-chip" type="button" data-q="laundromat">Laundromat</button>
-        <button class="map-chip" type="button" data-q="parking">Parking</button>
-        <button class="map-chip" type="button" data-q="hotel">Hotels</button>
-        <button class="map-chip" type="button" data-q="EV charging station">EV charging</button>
-        <button class="map-chip" type="button" data-q="pharmacy">Pharmacy</button>
-        <button class="map-chip" type="button" data-q="campground">Camping</button>
-        <span class="map-chip-sep"></span>
-        <button class="map-chip" id="chipRuler" type="button" title="Measure a distance: click points on the map">Ruler</button>
-        <button class="map-chip" id="chipCoverage" type="button" title="Show where Street View exists (blue lines)">Street View roads</button>
-        <button class="map-chip" id="chipTraffic" type="button" title="Live traffic on the Google map">Traffic</button>
-      </div>
-      <div class="g-note" id="gNote" hidden><span id="gNoteText"></span><button id="gNoteUndo" type="button" hidden>Undo</button><button id="gNoteClear" type="button">Clear</button></div>
       <div class="ctx-menu" id="ctxMenu" hidden></div>
       <div class="sv-panel" id="svPanel" hidden>
         <div class="sv-head">
@@ -3035,6 +3040,8 @@ try {
     svTitle.textContent = "Street View" + (name ? " \u00b7 " + name : "");
     svFrame.src = "https://www.google.com/maps/embed/v1/streetview?key=" + GOOGLE_KEY + "&location=" + lat.toFixed(6) + "," + lng.toFixed(6) + "&fov=90";
     svOpen.href = "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + lat.toFixed(6) + "," + lng.toFixed(6);
+    var top = gEl("mapTop");
+    svPanel.style.setProperty("--sv-top", (top ? top.offsetHeight + 20 : 92) + "px");
     svPanel.hidden = false;
   }
   function closeStreetView() { svPanel.hidden = true; svFrame.src = "about:blank"; }
