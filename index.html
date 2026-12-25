@@ -1128,7 +1128,20 @@ try {
   // address (and localhost), and the project has a hard cap of 3,000 tile requests a day, so it
   // cannot run up a bill. If Google refuses (cap reached, key problem) we fall back to MapTiler, then OSM.
   var GOOGLE_KEY = "AIzaSyDfv7DAlWGJHlHUfn6Q1u1itEUvDKvIj7o";
-  var googleSessions = {}, googleFailed = false;
+  var googleSessions = {}, googleFailed = false, googleFailedAt = 0;
+  // When the free daily allowance (or the key) stops working, say so plainly instead of quietly
+  // showing the backup map under the wrong button. Google's day rolls over at midnight Pacific.
+  function googleResetTimeText() {
+    var laNow = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+    var msLeft = 86400000 - (((laNow.getHours() * 60 + laNow.getMinutes()) * 60 + laNow.getSeconds()) * 1000);
+    return new Date(Date.now() + msLeft).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  function markGoogleFailed(status) {
+    googleFailed = true; googleFailedAt = Date.now();
+    setNote(status === 429
+      ? "Google\u2019s free daily map allowance is used up (it resets at " + googleResetTimeText() + "), so this is the backup map for now. Google Map and Google Sat come back after that."
+      : "Google Maps isn\u2019t available right now, so this is the backup map.", "OK", null, null, 25000);
+  }
   // kind "map" = roadmap, "sat" = satellite imagery with road names. One session per kind, reused
   // until it is about to expire (Google sessions last about two weeks).
   function getGoogleStyle(kind) {
@@ -1747,12 +1760,14 @@ try {
   }
   function setActiveStyle(key) {
     wantedStyle = key;
+    // Google was refused earlier: try it again when asked, once ten minutes have passed.
+    if ((key === "streets" || key === "googlesat") && googleFailed && Date.now() - googleFailedAt > 600000) googleFailed = false;
     Object.keys(styleBtns).forEach(function (k) { styleBtns[k].classList.toggle("is-active", k === key); });
     if ((key === "streets" || key === "googlesat") && !googleFailed) {
       getGoogleStyle(key === "googlesat" ? "sat" : "map").then(function (st) {
         if (wantedStyle === key && !googleFailed) applyStyle(st, "google");
-      }).catch(function () {
-        googleFailed = true;
+      }).catch(function (err) {
+        markGoogleFailed(Number((String(err && err.message).match(/[0-9]{3}/) || [])[0]));
         if (wantedStyle === key) setActiveStyle(key === "googlesat" ? "satellite" : "streets");
       });
       return;
@@ -1782,7 +1797,7 @@ try {
     var refused = er && (er.status === 401 || er.status === 403 || er.status === 429);
     if (!refused) return;
     if (!googleFailed && (e.sourceId === "googleStreets" || e.sourceId === "googleSat")) {
-      googleFailed = true;
+      markGoogleFailed(er.status);
       if (wantedStyle === "googlesat") setActiveStyle("satellite");
       else if (wantedStyle === "streets") setActiveStyle("streets");
     } else if (wantedStyle === "streets" && googleFailed && streetsMtJson && !streetsMtFailed && /maptiler/.test(e.sourceId || "")) {
