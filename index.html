@@ -1143,6 +1143,7 @@ try {
     setNote(status === 429
       ? "Google\u2019s free daily map allowance is used up (it resets at " + googleResetTimeText() + "), so this is the backup map for now. Google Map and Google Sat come back after that."
       : "Google Maps isn\u2019t available right now, so this is the backup map.", "OK", null, null, 25000);
+    if (lastGPlaces.length && gPins.length) showOfflineResults(lastGQuery, lastGPlaces);
   }
   // kind "map" = roadmap, "sat" = satellite imagery with road names. One session per kind, reused
   // until it is about to expire (Google sessions last about two weeks).
@@ -3080,6 +3081,7 @@ try {
   var svPanel = gEl("svPanel"), svFrame = gEl("svFrame"), svTitle = gEl("svTitle"), svOpen = gEl("svOpen");
   function openStreetView(lat, lng, name) {
     svTitle.textContent = "Street View" + (name ? " \u00b7 " + name : "");
+    svFrame.title = "Google Street View";
     svFrame.src = "https://www.google.com/maps/embed/v1/streetview?key=" + GOOGLE_KEY + "&location=" + lat.toFixed(6) + "," + lng.toFixed(6) + "&fov=90";
     svOpen.href = "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + lat.toFixed(6) + "," + lng.toFixed(6);
     var top = gEl("mapTop");
@@ -3087,6 +3089,20 @@ try {
     svPanel.hidden = false;
   }
   function closeStreetView() { svPanel.hidden = true; svFrame.src = "about:blank"; }
+
+  // When the Google basemap is unavailable (its daily tile allowance is used up), place results cannot
+  // be drawn on our backup map (Google wants its place results on a Google map). Google's Maps Embed
+  // is free and has no limit, so each result is shown on Google's own map in the same panel instead.
+  var lastGQuery = "", lastGPlaces = [];
+  function openPlaceEmbed(pl) {
+    svTitle.textContent = pl.name;
+    svFrame.title = "Google Maps place";
+    svFrame.src = "https://www.google.com/maps/embed/v1/place?key=" + GOOGLE_KEY + "&q=place_id:" + encodeURIComponent(pl.id) + "&zoom=16";
+    svOpen.href = pl.url || ("https://www.google.com/maps/search/?api=1&query=" + pl.lat.toFixed(6) + "," + pl.lng.toFixed(6) + "&query_place_id=" + encodeURIComponent(pl.id));
+    var top = gEl("mapTop");
+    svPanel.style.setProperty("--sv-top", (top ? top.offsetHeight + 20 : 92) + "px");
+    svPanel.hidden = false;
+  }
   gEl("svClose").addEventListener("click", closeStreetView);
   gEl("svSize").addEventListener("click", function () { svPanel.classList.toggle("is-big"); });
 
@@ -3406,6 +3422,7 @@ try {
     gPins.forEach(function (m) { m.remove(); }); gPins = [];
     gResultsList.innerHTML = "";
     gResultsBox.hidden = false;
+    lastGPlaces = places;
     var title = message || (places.length ? places.length + " result" + (places.length === 1 ? "" : "s") + " for \u201c" + q + "\u201d \u00b7 Google Maps" : "No Google Maps results for \u201c" + q + "\u201d");
     gResultsTitle.textContent = title;
     if (!rulerOn) setNote(title, "Clear", clearGResults);
@@ -3423,7 +3440,7 @@ try {
       item.querySelector(".t > span").textContent = [pl.type, pl.address].filter(Boolean).join(" \u00b7 ");
       item.addEventListener("click", function () {
         map.flyTo({ center: [pl.lng, pl.lat], zoom: Math.max(map.getZoom(), 16), duration: 900 });
-        openPlacePopup(pl);
+        if (googleFailed && !googleShown) openPlaceEmbed(pl); else openPlacePopup(pl);
       });
       gResultsList.appendChild(item);
     });
@@ -3432,10 +3449,21 @@ try {
     // Google's terms want Google place results shown on a Google map.
     if (places.length && !googleShown) setActiveStyle("streets");
     updateGNote();
+    if (places.length && googleFailed && !googleShown) showOfflineResults(q, places);
+  }
+  // The Google basemap is unavailable, so the numbered pins stay hidden. Say so, make sure the list is
+  // on screen, and show the first result on Google's own map in the panel.
+  function showOfflineResults(q, places) {
+    if (sidebarHidden) toggleSidebar();
+    gResultsBox.scrollIntoView({ block: "start" });
+    setNote(places.length + " result" + (places.length === 1 ? "" : "s") + " for \u201c" + q + "\u201d. Google\u2019s map is at its daily limit until " + googleResetTimeText()
+      + ", so the pins can\u2019t be drawn on this map. The first result is on Google\u2019s own map in the panel; pick any result in the list to see it there.", "Clear", clearGResults);
+    openPlaceEmbed(places[0]);
   }
   function runGSearch(q) {
     q = (q || "").trim();
     if (q.length < 2) return;
+    lastGQuery = q;
     gSearchBtn.disabled = true;
     if (!rulerOn) setNote("Searching Google Maps for \u201c" + q + "\u201d\u2026");
     googlePlacesSearch(q, 10).then(function (places) {
