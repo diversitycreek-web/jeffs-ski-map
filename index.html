@@ -2748,10 +2748,10 @@ try {
   NO_CAMPER_ZONES.forEach(function (z) {
     var el = document.createElement("div");
     el.className = "camper-tri-marker";
-    el.innerHTML = camperTriangleSVG(26);
+    el.innerHTML = camperTriangleSVG(17);
     el.title = z.title;
     el.addEventListener("click", function (evt) { evt.stopPropagation(); openCamperWarning(z); });
-    new maplibregl.Marker({ element: el, anchor: "center", offset: [20, -16] }).setLngLat([z.lng, z.lat]).addTo(map);
+    new maplibregl.Marker({ element: el, anchor: "center", offset: [14, -11] }).setLngLat([z.lng, z.lat]).addTo(map);
     camperTriangles.push(el);
   });
   function syncCamperTriangles() {
