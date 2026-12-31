@@ -2979,6 +2979,14 @@ try {
   // marker eats the click) — every pass resort has its own popup call
   // wired in separately so it still shows this same info.
   // ---------------------------------------------------------------------
+  // Only one popup is ever open. A new popup replaces the old one, and a click on empty map that
+  // dismisses a popup does only that (see the map click handler below).
+  var activePopup = null;
+  function setActivePopup(p) {
+    if (activePopup && activePopup !== p) activePopup.remove();
+    activePopup = p;
+    p.on("close", function () { if (activePopup === p) activePopup = null; });
+  }
   function showInfoPopup(coords, opts) {
     hideHoverTooltip();
     var popupNode = document.createElement("div");
@@ -3075,6 +3083,7 @@ try {
       .setLngLat(coords)
       .setDOMContent(popupNode)
       .addTo(map);
+    setActivePopup(infoPopup);
     keepPopupInView(infoPopup);
   }
 
@@ -3275,6 +3284,7 @@ try {
     if (gPopup) gPopup.remove();
     gPopup = new maplibregl.Popup({ closeButton: true, maxWidth: "290px", focusAfterOpen: false })
       .setLngLat([pl.lng, pl.lat]).setDOMContent(node).addTo(map);
+    setActivePopup(gPopup);
     if (pl.dropped) {
       reverseGeocode(pl.lat, pl.lng).then(function (r) {
         if (!r.short) return;
@@ -3456,11 +3466,16 @@ try {
   });
 
   // ---- click anywhere that is not a resort, pin or park4night spot (dragging does not count as a click) ----
+  // Remember whether a popup was open when the press started: MapLibre closes the popup on this same click,
+  // so by click time it may already be gone.
+  var popupOpenAtPress = false;
+  map.getCanvasContainer().addEventListener("pointerdown", function () { popupOpenAtPress = !!activePopup; }, true);
   map.on("click", function (e) {
     var t = e.originalEvent && e.originalEvent.target;
     if (t && t.closest && t.closest(".maplibregl-marker, .maplibregl-popup")) return;
     if (!ctxMenu.hidden || Date.now() - ctxOpenedAt < 500) { hideCtx(); return; }
     if (rulerOn) { rulerPts.push([e.lngLat.lng, e.lngLat.lat]); drawRuler(); return; }
+    if (popupOpenAtPress) { popupOpenAtPress = false; return; }   // this click only closed the open popup
     var hitLayers = ["all-areas-dot", "p4n-spots"].filter(function (id) { return map.getLayer(id); });
     if (hitLayers.length && map.queryRenderedFeatures(e.point, { layers: hitLayers }).length) return;
     var lat = e.lngLat.lat, lng = e.lngLat.lng;
