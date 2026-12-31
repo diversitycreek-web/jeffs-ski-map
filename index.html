@@ -2743,20 +2743,31 @@ try {
     showHoverTooltip(e.originalEvent.clientX, e.originalEvent.clientY, hoverTooltipHTML(props.n, p4nPill(props), props.loc, null));
   });
 
-  // A small red warning triangle beside every camper-warning mountain, shown from zoom 6. Clicking it explains why.
+  // A small red warning triangle beside every camper-warning mountain, shown from zoom 6. It is drawn the same size as
+  // the park4night diamonds at every zoom (same size curve as the "p4n-spots" layer's icon-size; a diamond is about 18.7 px
+  // wide at size 1). Clicking it explains why.
+  function camperTriangleWidth(z) {
+    var sz = z <= 3 ? 0.6 : z <= 9 ? 0.6 + (z - 3) * (0.35 / 6) : z <= 13 ? 0.95 + (z - 9) * 0.1 : 1.35;
+    return Math.round(18.7 * sz * 10) / 10;
+  }
   var camperTriangles = [];
   NO_CAMPER_ZONES.forEach(function (z) {
     var el = document.createElement("div");
     el.className = "camper-tri-marker";
-    el.innerHTML = camperTriangleSVG(17);
+    el.innerHTML = camperTriangleSVG(18);
     el.title = z.title;
     el.addEventListener("click", function (evt) { evt.stopPropagation(); openCamperWarning(z); });
-    new maplibregl.Marker({ element: el, anchor: "center", offset: [14, -11] }).setLngLat([z.lng, z.lat]).addTo(map);
-    camperTriangles.push(el);
+    var mk = new maplibregl.Marker({ element: el, anchor: "center", offset: [14, -11] }).setLngLat([z.lng, z.lat]).addTo(map);
+    camperTriangles.push({ el: el, marker: mk });
   });
   function syncCamperTriangles() {
-    var show = map.getZoom() >= 6;
-    camperTriangles.forEach(function (el) { el.style.display = show ? "" : "none"; });
+    var zoom = map.getZoom(), show = zoom >= 6, w = camperTriangleWidth(zoom);
+    camperTriangles.forEach(function (t) {
+      t.el.style.display = show ? "" : "none";
+      var svg = t.el.firstChild;
+      svg.setAttribute("width", w); svg.setAttribute("height", Math.round(w * 0.92 * 10) / 10);
+      t.marker.setOffset([6 + w / 2, -(2.5 + w / 2)]);
+    });
   }
   map.on("zoom", syncCamperTriangles); syncCamperTriangles();
 
